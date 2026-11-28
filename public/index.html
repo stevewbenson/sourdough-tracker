@@ -68,8 +68,9 @@ details{margin-top:6px;font-size:13px}summary{color:var(--acc);cursor:pointer}
 #scrim{display:none}
 .lit{border-top:1px solid var(--div)}.lit:last-child{border-bottom:1px solid var(--div)}
 .lrow{display:flex;align-items:center;gap:12px;width:100%;padding:14px 4px;border:0;background:none;color:var(--ink);font:inherit;cursor:pointer;text-align:left}.lrow .ld{font-weight:700;flex:1}.lrow .ic{width:20px;height:20px;color:var(--mute);transition:transform .15s}.lit.open .lrow .ic{transform:rotate(180deg)}
-.sw{position:relative;overflow:hidden;background:#c62828}.swd,.sws{position:absolute;inset:0;border:0;color:#fff;font:inherit;font-weight:700;padding:0 26px;cursor:pointer}.swd{background:#c62828;text-align:right}.sws{background:#2f6fa3;text-align:left}.sw.l .sws,.sw.r .swd{display:none}.sw>.lrow,.sw>.rr{position:relative;background:var(--bg);touch-action:pan-y;transition:transform .2s ease;will-change:transform;-webkit-user-select:none;user-select:none}.sw>.lrow.dg,.sw>.rr.dg{transition:none}
-.lx{padding:0 4px 14px}.lx .loaf{border:0;padding:0;margin:0}.lx .loaf .h{display:none}.lx .loaf>.note:first-of-type{margin-top:10px}
+.sw{position:relative;overflow:hidden}.swd,.sws{position:absolute;inset:0;border:0;color:#fff;font:inherit;font-weight:700;padding:0 26px;cursor:pointer}.swd{background:#c62828;text-align:right}.sws{background:#2f6fa3;text-align:left}.swd,.sws{visibility:hidden}.sw.l .swd,.sw.r .sws{visibility:visible}.sw>.lrow,.sw>.rr{position:relative;background:var(--bg);touch-action:pan-y;transition:transform .2s ease;will-change:transform;-webkit-user-select:none;user-select:none}.sw>.lrow.dg,.sw>.rr.dg{transition:none}
+.lx{padding:0 4px 14px}
+.lvh{display:flex;align-items:center;gap:14px}.lvb{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;flex:none}.lvb svg{width:30px;height:30px}.lvk{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-weight:700}.lvn{font-size:24px;font-weight:700;line-height:1.15}.lvst{display:flex;gap:6px;margin:14px 0 4px}.lvst span{flex:1;height:6px;border-radius:3px}.lv3{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-bottom:12px}.lvs{display:flex;gap:10px;margin:0 0 12px}.lvs>div{flex:1;border:1px solid var(--line);border-radius:12px;padding:10px 12px}.lvs b{display:block;font-size:20px}.lvs small{color:var(--mute);font-size:12px}.lx .loaf{border:0;padding:0;margin:0}.lx .loaf .h{display:none}.lx .loaf>.note:first-of-type{margin-top:10px}
 .tr{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:7px 0;border-bottom:1px solid var(--div)}.tr span:last-child{color:var(--mute);text-align:right}
 .btn .ic{color:inherit}
 @media (max-width:859px){main{margin-left:0}#brand{display:none}#mb{display:flex}#top h1{padding-left:6px}.nbrand{display:flex;align-items:center;gap:10px;margin:calc(-6px - env(safe-area-inset-top,0px)) 0 8px;padding:calc(env(safe-area-inset-top,0px) + 6px + 10px) 18px 12px;background:var(--hdr)}#nav{transform:translateX(-102%);transition:transform .2s;width:min(300px,84vw);top:0;padding-top:calc(env(safe-area-inset-top,0px) + 6px);z-index:40}.dr #nav{transform:none;box-shadow:0 0 28px rgba(0,0,0,.35)}.dr #scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:35}}
@@ -143,7 +144,7 @@ function save(){STS=Date.now();if(S.run&&S.run.rcp)S.run.mt=STS;persist();sched(
 function flush(){clearTimeout(stimer);if(FB&&USER)FB.pushSet(curSet(),STS)}
 function endRun(){S.run={mt:Date.now()};setBV(false)}
 function $(id){return document.getElementById(id)}
-var OZ=28.3495,VER='2026-11-28 build 41';
+var OZ=28.3495,VER='2026-11-28 build 42';
 function reloadApp(){var p=[];if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(a){return Promise.all(a.map(function(x){return x.unregister()}))}));if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!=='bb-ph'}).map(function(n){return caches.delete(n)}))}));Promise.all(p).catch(function(){}).then(function(){location.reload()})}
 var ICP={flour:'M9 3h6l-1 3c2.5 1.5 4 4 4 7 0 4-2.5 8-6 8s-6-4-6-8c0-3 1.5-5.5 4-7zM9.5 6h5M10 13h4',
 wheat:'M12 22V8M12 8C10.5 6.8 10.5 4.8 12 3c1.5 1.8 1.5 3.8 0 5zM12 12c-2.5 0-4-1.5-4-4 2.5 0 4 1.5 4 4zM12 12c2.5 0 4-1.5 4-4-2.5 0-4 1.5-4 4zM12 17c-2.5 0-4-1.5-4-4 2.5 0 4 1.5 4 4zM12 17c2.5 0 4-1.5 4-4-2.5 0-4 1.5-4 4z',
@@ -331,9 +332,26 @@ function prevList(){if(!LOG.length)return '<div class="note" style="margin:0">No
   return '<div class="lit'+(o?' open':'')+'"><div class="sw"><button class="swd" data-swdel="'+l.id+'" aria-label="Delete bake">Delete</button><button class="lrow" data-ex="'+l.id+'" aria-expanded="'+o+'"><span class="ld">'+new Date(l.ts).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',year:'numeric'})+(l.bn||l.rn?'<small>'+esc(l.bn?'Bake #'+l.bn+' - '+(l.rn||'Untitled recipe'):l.rn)+'</small>':'')+'</span>'+stars(l.rating)+ic('chev')+'</button></div>'+(o?'<div class="lx">'+bakeDetail(l)+'</div>':'')+'</div>'}).join('')}
 function prepRun(r){r.ts=r.ts||{};if(!r.st)r.st=Object.keys(r.ts).length?grpOf(r.cur||'lv'):'plan';fixCur(r)}
 function bakeStat(r){var R=r.rcp,g={plan:'Planning',ferm:'Fermenting',bake:'Baking',done:'Ready to save'}[r.st]||'Planning',s=stepsFor(R).filter(function(x){return x.id===r.cur})[0];return g+(s&&(r.st==='ferm'||r.st==='bake')?' · '+s.h:'')}
+var BIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+var BL=[{n:'Apprentice',c:'#b0713f',i:BIC+'<path d="M12 22V8"/><path d="M12 8c-1.5-1-1.5-3.5 0-5 1.5 1.5 1.5 4 0 5z"/><path d="M12 13c-2.5 0-4-1.5-4-4 2.5 0 4 1.5 4 4z"/><path d="M12 18c-2.5 0-4-1.5-4-4 2.5 0 4 1.5 4 4z"/><path d="M12 13c2.5 0 4-1.5 4-4-2.5 0-4 1.5-4 4z"/><path d="M12 18c2.5 0 4-1.5 4-4-2.5 0-4 1.5-4 4z"/></svg>'},
+{n:'Intermediate',c:'#4f7ea6',i:BIC+'<path d="M3 15c0-4.5 4-8 9-8s9 3.5 9 8v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 11l2 3"/><path d="M13 10l2 3"/></svg>'},
+{n:'Master',c:'#c9971a',i:BIC+'<path d="M6 14.5a4 4 0 0 1 1.5-7.7 4.5 4.5 0 0 1 9 0A4 4 0 0 1 18 14.5V20H6z"/><path d="M6 17.5h12"/></svg>'}];
+function bakerStats(){var now=Date.now(),D=864e5,first=0,lv=0,rs=0,rn=0;
+ LOG.forEach(function(l){var t=+l.ts;if(t&&(!first||t<first))first=t});
+ var span=first?Math.max(7,Math.min(28,(now-first)/D)):28,from=now-28*D;
+ LOG.forEach(function(l){var t=+l.ts;if(!t||t<from)return;var n=Math.max(1,Math.round(+l.n)||1),r=+l.rating||0;lv+=n;if(r>0){rs+=r*n;rn+=n}});
+ return{loaves:lv,perWeek:lv/(span/7),avg:rn?rs/rn:0,rated:rn}}
+function bakerLevel(w,a){return w>=3&&a>=4.8?2:w>=1&&a>=4?1:0}
+function lvlHtml(){var st=bakerStats(),a=Math.round(st.avg*100)/100,w=Math.round(st.perWeek*100)/100,L=bakerLevel(w,a),B=BL[L],f=function(x){return String(Math.round(x*100)/100)},nx='';
+ if(!LOG.length)nx='Finish your first bake to start earning levels.';
+ else if(L===2)nx='You’re at the top. Keep baking 3+ loaves a week with a 4.8+ average to stay Master.';
+ else{var nd=L===0?[1,4,'Intermediate']:[3,4.8,'Master'],p=[];if(w<nd[0])p.push(nd[0]+'+ '+(nd[0]>1?'loaves':'loaf')+' a week (now '+f(w)+')');if(a<nd[1])p.push(nd[1].toFixed(1)+'+ average rating (now '+(st.rated?f(a):'none yet')+')');nx='To reach '+nd[2]+': '+p.join(' and ')+'.'}
+ var steps=[0,1,2].map(function(i){return '<span style="background:'+(i<=L?BL[i].c:'var(--line)')+'"></span>'}).join('');
+ return '<div class="card"><div class="lvh"><span class="lvb" style="background:'+B.c+'">'+B.i+'</span><div><div class="lvk">Baker level</div><div class="lvn">'+B.n+'</div></div></div><div class="lvst">'+steps+'</div><div class="lv3"><span>Apprentice</span><span>Intermediate</span><span>Master</span></div><div class="lvs"><div><b>'+f(w)+'</b><small>loaves per week</small></div><div><b>'+(st.rated?f(a)+' ★':'—')+'</b><small>average rating</small></div></div><div class="note" style="margin:0">'+nx+'</div><div class="note" style="margin:6px 0 0;font-size:12px">Based on your last 4 weeks of baking. Your level drops if you stop baking or your ratings slip.</div></div>'}
 function bakesHtml(){var h='',r=run();
  if(inBake()){var R=r.rcp;prepRun(r);var tab=BTAB||r.st;
   h+=tabsHtml(r,tab)+'<div class="bn">'+R.batch+'x batch</div>'+(tab==='plan'?planHtml(r,R):tab==='done'?doneHtml(r,R):trackHtml(r,R,tab))+'<button class="btn s" data-rst="1" style="margin:4px 0 12px">Discard this bake</button>';return h}
+ h=lvlHtml();
  if(hasBake()){prepRun(r);h+='<div class="card"><h2>'+ic('clock')+'Current bake</h2><button class="cbk" data-bopen="1"><span class="cbm"><b>'+esc(bakeName(r))+'</b><small>'+esc(bakeStat(r))+'</small></span>'+ic('chev')+'</button></div>'}
  else h+='<div class="card"><h2>'+ic('clock')+'No bake in progress</h2><div class="note" style="margin:0 0 12px">Open a recipe and tap Start bake to begin. Your current bake shows up here.</div><button class="btn" data-pg="recipes" style="margin-top:0">Go to Recipes</button></div>';
  return h+'<div class="card"><button class="pbh'+(PBO?' open':'')+'" data-pbo="1" aria-expanded="'+PBO+'"><span>'+ic('assign')+'Previous bakes'+(LOG.length?' <small>('+LOG.length+')</small>':'')+'</span>'+ic('chev')+'</button>'+(PBO?prevList():'')+'</div>'}
