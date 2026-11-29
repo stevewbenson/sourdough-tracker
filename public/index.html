@@ -145,7 +145,7 @@ function save(){STS=Date.now();if(S.run&&S.run.rcp)S.run.mt=STS;persist();sched(
 function flush(){clearTimeout(stimer);if(FB&&USER)FB.pushSet(curSet(),STS)}
 function endRun(){S.run={mt:Date.now()};setBV(false)}
 function $(id){return document.getElementById(id)}
-var OZ=28.3495,VER='2026-11-28 build 49';
+var OZ=28.3495,VER='2026-11-28 build 50';
 function reloadApp(){var p=[];if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(a){return Promise.all(a.map(function(x){return x.unregister()}))}));if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!=='bb-ph'}).map(function(n){return caches.delete(n)}))}));Promise.all(p).catch(function(){}).then(function(){location.reload()})}
 var ICP={flour:'M9 3h6l-1 3c2.5 1.5 4 4 4 7 0 4-2.5 8-6 8s-6-4-6-8c0-3 1.5-5.5 4-7zM9.5 6h5M10 13h4',
 wheat:'M12 22V8M12 8C10.5 6.8 10.5 4.8 12 3c1.5 1.8 1.5 3.8 0 5zM12 12c-2.5 0-4-1.5-4-4 2.5 0 4 1.5 4 4zM12 12c2.5 0 4-1.5 4-4-2.5 0-4 1.5-4 4zM12 17c-2.5 0-4-1.5-4-4 2.5 0 4 1.5 4 4zM12 17c2.5 0 4-1.5 4-4-2.5 0-4 1.5-4 4z',
@@ -310,7 +310,7 @@ function logLines(l){var t=l.steps||{},has=function(x){return x!==''&&x!=null},q
   has(l.bf)?'Used: flour '+dm(l.bf)+', whole wheat '+dm(l.ww)+', water '+dm(l.w)+', levain '+dm(l.lv)+', salt '+dm(l.sa):'',
   q([has(l.temp)?'dough '+td(l.temp):'',has(l.rm)?'room '+td(l.rm):'']),
   q([has(l.pre)?'preheat '+td(l.pre):'',has(l.cov)?'covered '+(has(l.cm)?l.cm:'?')+' min at '+td(l.cov):'',has(l.unc)?'uncovered '+(has(l.um)?l.um:'?')+' min at '+td(l.unc):'',has(l.it)?'internal '+td(l.it):''])].filter(Boolean);
- if(l.tv===2&&l.rcp){var Dn=durNew(t,l.rcp),dl=function(n){var x=Dn.filter(function(y){return y[0]===n})[0];return x&&x[1]?x[1]:''},u2=function(k,nm){return nm+' '+dm(l[k])+(l.rec&&l.rec[k]!==l[k]?' (recipe '+dm(l.rec[k])+')':'')};
+ if(l.tv===2&&l.rcp){var Dn=durNew(t,l.rcp,l.done),dl=function(n){var x=Dn.filter(function(y){return y[0]===n})[0];return x&&x[1]?x[1]:''},u2=function(k,nm){return nm+' '+dm(l[k])+(l.rec&&l.rec[k]!==l[k]?' (recipe '+dm(l.rec[k])+')':'')};
   return ['Used: '+[u2('bf','flour'),u2('ww','whole wheat'),u2('w','water'),u2('lv','levain'),u2('sa','salt')].join(', '),
    q([has(l.mt)?'dough '+td(l.mt)+' at mix':'',has(l.rm)?'room '+td(l.rm):'',has(l.rise)?'perceived rise '+l.rise+'%':'']),
    q(Dn.filter(function(y){return y[1]&&['Covered bake','Uncovered bake'].indexOf(y[0])<0}).map(function(y){return y[0].toLowerCase()+' '+y[1]})),
@@ -450,8 +450,8 @@ function contHtml(r,R){var L=contLbl(r.cur,R);if(!L)return '';var dn=!!(r.ts&&r.
 function stepPanel(r,R,c){var s=stepsFor(R).filter(function(x){return x.id===r.cur})[0],act=r.act||{},
  am=function(lb,k,rec){var a=parseFloat(act[k]),v=isNaN(a)?rec:a;return '<div class="add"><b>'+dm(v)+'</b> '+lb+'</div>'};
  return '<div class="stp"><div class="stt">'+s.h+'</div>'+(r.ts[s.id]?'<div class="note">Completed '+tm(r.ts[s.id])+'</div>':'')+body(s.id,r,R,c,am)+incHtml(s.id,R)+contHtml(r,R)+'</div>'}
-function logPanel(r,ST){var t=r.ts||{},rows=ST.filter(function(s){return t[s.id]});return '<div class="card"><h2>'+ic('book')+'Log</h2>'+(rows.length?rows.map(function(s){return '<div class="tr"><span>'+lblOf(s.id)+'</span><span>'+wk(t[s.id])+'</span></div>'}).join(''):'<div class="note" style="margin:0">Steps are timestamped here as you complete them.</div>')+'</div>'}
-function overview(r,R,ST,tab){var t=r.ts||{},order=['plan','ferm','bake','done'],past=order.indexOf(r.st)>order.indexOf(tab);
+function logPanel(r,ST){var t=atm(r),rows=ST.filter(function(s){return t[s.id]});return '<div class="card"><h2>'+ic('book')+'Log</h2>'+(rows.length?rows.map(function(s){return '<div class="tr"><span>'+lblOf(s.id)+'</span><span>'+wk(t[s.id])+'</span></div>'}).join(''):'<div class="note" style="margin:0">Steps are timestamped here as you complete them.</div>')+'</div>'}
+function overview(r,R,ST,tab){var t=atm(r),order=['plan','ferm','bake','done'],past=order.indexOf(r.st)>order.indexOf(tab);
  return '<div class="note" style="text-align:center;margin:0 0 8px">'+(past?'This part of the bake is finished.':'This part of the bake has not started yet.')+'</div>'+ST.map(function(s){return '<div class="tr"><span>'+s.h+'</span><span>'+(t[s.id]?wk(t[s.id]):'—')+'</span></div>'}).join('')}
 function trackHtml(r,R,tab){var c=compute(R),t=r.ts||{},ST=stepsFor(R).filter(function(s){return grpOf(s.id)===tab});
  if(r.st!==tab)return pill(tab)+overview(r,R,ST,tab);
@@ -461,13 +461,14 @@ function trackHtml(r,R,tab){var c=compute(R),t=r.ts||{},ST=stepsFor(R).filter(fu
  +barHtml(tab+':'+pi+':'+r.cur,stepPct(r),1)
  +'<div class="mks">'+pids.map(function(s){return '<button class="mk'+(t[s.id]?' done':'')+(s.id===r.cur?' cur':'')+'" data-go="'+s.id+'">'+ic('pin')+'<span>'+s.n+'</span></button>'}).join('')+'</div>'
  +(r.tp&&!t[r.cur]?transport(r)+timerDisp(r):'')+stepPanel(r,R,c)+logPanel(r,ST)}
-function durNew(t,R){var ids=stepsFor(R).map(function(s){return s.id}),pv=function(id){return t[ids[ids.indexOf(id)-1]]},d=function(a,b){return a&&b?du(a,b):''};
+function durNew(t,R,C){var ids=stepsFor(R).map(function(s){return s.id}),pv=function(id){return t[ids[ids.indexOf(id)-1]]},nx=function(id){return t[ids[ids.indexOf(id)+1]]},d=function(a,b){return a&&b?du(a,b):''};
+ if(C)return [['Bulk',d(t.mx,t.bk)],['Bench rest',d(t.ps,nx('ps'))],['Warm proof',d(t.wp,nx('wp'))],['Cold proof',d(t.fr,nx('fr'))],['Covered bake',d(t.ld,nx('ld'))],['Uncovered bake',d(t.lo,nx('lo'))],['Cooling',d(t.ot,C.ot)]];
  return [['Bulk',d(pv('mx'),t.bk)],['Bench rest',d(pv('ps'),t.ps)],['Warm proof',d(pv('wp'),t.wp)],['Cold proof',d(pv('fr'),t.fr)],['Covered bake',d(pv('ld'),t.ld)],['Uncovered bake',d(pv('lo'),t.lo)],['Cooling',d(pv('ot'),t.ot)]]}
-function statRows(r,R){var t=r.ts||{},f=r.f||{},ks=Object.keys(t).map(function(k){return t[k]}).filter(Boolean),fv=function(k){var v=parseFloat(f[k]);return isNaN(v)?'':v},rows=[],add=function(l,v){if(v!==''&&v!=null)rows.push([l,v])};
+function statRows(r,R){var C=r.ts||{},t=atm(r),f=r.f||{},ks=Object.keys(t).map(function(k){return t[k]}).concat(Object.keys(C).map(function(k){return C[k]})).filter(Boolean),fv=function(k){var v=parseFloat(f[k]);return isNaN(v)?'':v},rows=[],add=function(l,v){if(v!==''&&v!=null)rows.push([l,v])};
  if(ks.length){var a0=Math.min.apply(null,ks),a1=Math.max.apply(null,ks);add('Started',wk(a0));add('Total time',du(a0,r.st==='done'?a1:Math.max(a1,Date.now())))}
- durNew(t,R).forEach(function(x){add(x[0],x[1]?(x[0]==='Covered bake'?x[1]+' at '+td(R.cov.t):x[0]==='Uncovered bake'?x[1]+' at '+td(R.unc.t):x[1]):'')});
+ durNew(t,R,C).forEach(function(x){add(x[0],x[1]?(x[0]==='Covered bake'?x[1]+' at '+td(R.cov.t):x[0]==='Uncovered bake'?x[1]+' at '+td(R.unc.t):x[1]):'')});
  add('Dough temp',fv('mt')!==''?td(fv('mt')):'');add('Room temp',fv('rt')!==''?td(fv('rt')):'');add('Perceived rise',fv('rise')!==''?fv('rise')+'%':'');add('Internal temp',fv('it')!==''?td(fv('it')):'');return rows}
-function doneHtml(r,R){var c=compute(R),t=r.ts||{},cur=r.st==='done',nt=function(x){return '<div class="note">'+esc(x)+'</div>'},act=r.act||{},
+function doneHtml(r,R){var c=compute(R),t=atm(r),cur=r.st==='done',nt=function(x){return '<div class="note">'+esc(x)+'</div>'},act=r.act||{},
  av=function(k,rec){var v=parseFloat(act[k]);return isNaN(v)?rec:v},tr=function(a,b){return '<div class="tr"><span>'+a+'</span><span>'+b+'</span></div>'},h='';
  if(!cur)h+=pill('done');else if(r.tm)h+='<div class="trh"><span class="trt">'+ic('clock')+'Cooling</span><button class="ib" data-snd="1" aria-label="Sound" title="Sound">'+ic(SND?'vol':'mute')+'</button></div>'+timerDisp(r);
  h+='<div class="card"><h2>'+ic('sliders')+'Recipe</h2><div style="font-weight:700">'+esc(R.name||'Untitled recipe')+'</div>'+recipeSummary(R).map(nt).join('')+'</div>';
@@ -569,16 +570,18 @@ function tick(){if(PRD&&!busy()){PRD=false;render()}var t=run().tm,el=$('tdisp')
   if(d<=0&&d>-60&&beeped!==t.end){beeped=t.end;if(SND){try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}try{var a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator();o.connect(a.destination);o.frequency.value=880;o.start();setTimeout(function(){o.stop()},700)}catch(e){}}}};if(USER&&checkDone()){if(busy())PRD=true;else render()}}
 function idleTimer(r){var D=stepTimer(r.cur,r.rcp,r);r.tm=D?{m:D.m,paused:true,idle:true,rem:D.m*60000,label:D.l}:null}
 function arrive(r){r.tp=false;r.tm=null;if(['bk','wp','fr'].indexOf(r.cur)>=0&&!(r.ts&&r.ts[r.cur])&&stepTimer(r.cur,r.rcp,r)){r.tp=true;idleTimer(r)}}
-function advance(r){var ids=stepsFor(r.rcp).map(function(x){return x.id}),i=ids.indexOf(r.cur);r.ts=r.ts||{};if(!r.ts[r.cur])r.ts[r.cur]=Date.now();r.cur=ids[Math.min(i+1,ids.length-1)];syncSt(r);arrive(r)}
+function advance(r){var ids=stepsFor(r.rcp).map(function(x){return x.id}),i=ids.indexOf(r.cur);r.ts=r.ts||{};markAt(r,r.cur);if(!r.ts[r.cur])r.ts[r.cur]=Date.now();r.cur=ids[Math.min(i+1,ids.length-1)];syncSt(r);arrive(r)}
 function nextStep(){var r=run(),id=r.cur;r.ts=r.ts||{};if(contLbl(id,r.rcp)&&!r.ts[id]){r.ts[id]=Date.now();r.tm=null;r.tp=true;return}advance(r)}
-function beginStep(){var r=run(),D=stepTimer(r.cur,r.rcp,r);if(D){r.tp=true;idleTimer(r)}else advance(r)}
+function atm(r){var a={},t=r.ts||{},x=r.at||{},k;for(k in t)if(t[k])a[k]=t[k];for(k in x)if(x[k])a[k]=x[k];return a}
+function markAt(r,id){r.at=r.at||{};if(!r.at[id])r.at[id]=Date.now()}
+function beginStep(){var r=run(),D=stepTimer(r.cur,r.rcp,r);markAt(r,r.cur);if(D){r.tp=true;idleTimer(r)}else advance(r)}
 function checkDone(){var r=S.run;if(!r||!r.rcp||!r.tm||r.tm.paused||!r.cur||(r.st!=='ferm'&&r.st!=='bake'))return false;
  r.ts=r.ts||{};if(r.ts[r.cur]||!contLbl(r.cur,r.rcp))return false;
  if(r.tm.end-Date.now()>0)return false;
  r.ts[r.cur]=Math.min(Date.now(),r.tm.end);r.tm=null;r.tp=true;save();return true}
 function prevStep(){var r=run(),ids=curIds(),i=ids.indexOf(r.cur);r.cur=ids[Math.max(0,i-1)];syncSt(r);arrive(r)}
-function finish(){var r=run(),R=cp(r.rcp),a=r.act||{},f=r.f||{},t=r.ts||{},c=compute(R),N=function(x){var v=parseFloat(x);return isNaN(v)?'':v},u=function(k,rec){var v=parseFloat(a[k]);return isNaN(v)?rec:v};
- var rec={bf:c.bf,ww:c.ww,w:c.w,lv:c.L,sa:c.sl},e={id:Date.now(),ts:t.mx||t.au||t.lv||Date.now(),hyd:R.hyd,n:R.batch,auto:R.au.on?R.au.min:0,fridge:R.cp.on?R.cp.h:0,bf:u('bf',rec.bf),ww:u('ww',rec.ww),w:u('w',rec.w),lv:u('lv',rec.lv),sa:u('sa',rec.sa),rec:rec,mt:N(f.mt),rm:N(f.rt),rise:N(f.rise),it:N(f.it),pre:R.pre.t,cov:R.cov.t,unc:R.unc.t,cm:R.cov.m,um:R.unc.m,steps:t,rating:r.rating||4,photo:r.ph||'',notes:(r.notes||'').trim(),rid:R.id||'',rn:R.name||'',bn:r.bn||0,rcp:R,tv:2};
+function finish(){var r=run(),R=cp(r.rcp),a=r.act||{},f=r.f||{},t=r.ts||{},A=atm(r),c=compute(R),N=function(x){var v=parseFloat(x);return isNaN(v)?'':v},u=function(k,rec){var v=parseFloat(a[k]);return isNaN(v)?rec:v};
+ var rec={bf:c.bf,ww:c.ww,w:c.w,lv:c.L,sa:c.sl},e={id:Date.now(),ts:A.mx||A.au||A.lv||Date.now(),hyd:R.hyd,n:R.batch,auto:R.au.on?R.au.min:0,fridge:R.cp.on?R.cp.h:0,bf:u('bf',rec.bf),ww:u('ww',rec.ww),w:u('w',rec.w),lv:u('lv',rec.lv),sa:u('sa',rec.sa),rec:rec,mt:N(f.mt),rm:N(f.rt),rise:N(f.rise),it:N(f.it),pre:R.pre.t,cov:R.cov.t,unc:R.unc.t,cm:R.cov.m,um:R.unc.m,steps:A,done:t,rating:r.rating||4,photo:r.ph||'',notes:(r.notes||'').trim(),rid:R.id||'',rn:R.name||'',bn:r.bn||0,rcp:R,tv:2};
  LOG.unshift(e);LOG.sort(function(a,b){return b.ts-a.ts});endRun()}
 function body(id,r,R,c,am){var f=r.f||{},fi=function(k,lb){return '<div class="lbl">'+(k==='rise'?'':ic('therm'))+lb+'</div><input type="number" inputmode="decimal" step="any" data-f="'+k+'" value="'+esc(f[k]!=null&&f[k]!==''&&(k==='mt'||k==='rt'||k==='it')?tv(parseFloat(f[k])):f[k]!=null?f[k]:'')+'">'},
  T=stepTimer(id,R,r),nt='',LP=levainPlan(R,c),fm=/^f(\d)$/.exec(id),cm=/^c(\d)$/.exec(id);
@@ -588,7 +591,7 @@ function body(id,r,R,c,am){var f=r.f||{},fi=function(k,lb){return '<div class="l
  case 'lv':return '<p>Feed '+esc(SN()||'the levain')+' '+esc(R.lv.ratio)+' at about '+td(68)+'.'+(+R.lv.peak>0?' It peaks in about '+R.lv.peak+' h.':'')+' Mix only once it is domed and floats.</p><div class="levain"><span class="big">'+dm(LP.st)+'</span> starter &nbsp; <span class="big">'+dm(LP.w)+'</span> water &nbsp; <span class="big">'+dm(LP.f)+'</span> flour &nbsp;= <b>'+dm(LP.tot)+'</b></div>'+nt;
  case 'au':return '<p>Flour and water only, mixed until no dry flour. Cover, '+R.au.min+' min at room temp.</p>'+am('Bread flour','bf',c.bf)+am('Whole wheat','ww',c.ww)+am('Water','w',c.w)+'';
  case 'mx':return '<p>Add levain and salt. Mix with spoon until combined, then fully incorporate with a wet hand for 1-2 minutes.</p>'+am('Levain','lv',c.L)+am('Kosher salt','sa',c.sl)+'<div class="g2"><div>'+fi('mt','Dough temp ('+tu()+')')+'</div><div>'+fi('rt','Room temp ('+tu()+')')+'</div></div>'+nt;
- case 'bk':return '<p>Let the dough rise. Shape when it looks ready.'+((+R.bulk.h>0||+R.bulk.rise>0)?' Target: '+[+R.bulk.h>0?hm(R.bulk.h*60):'',+R.bulk.rise>0?'about '+R.bulk.rise+'% rise':''].filter(Boolean).join(', ')+'.':'')+(r.ts.mx?' Mixed '+tm(r.ts.mx)+', '+du(r.ts.mx,Date.now())+' ago.':'')+'</p>'+fi('rise','Perceived rise (%)');
+ case 'bk':return '<p>Let the dough rise. Shape when it looks ready.'+((+R.bulk.h>0||+R.bulk.rise>0)?' Target: '+[+R.bulk.h>0?hm(R.bulk.h*60):'',+R.bulk.rise>0?'about '+R.bulk.rise+'% rise':''].filter(Boolean).join(', ')+'.':'')+(atm(r).mx?' Mixed '+tm(atm(r).mx)+', '+du(atm(r).mx,Date.now())+' ago.':'')+'</p>'+fi('rise','Perceived rise (%)');
  case 'ps':return '<p>Divide into '+c.n+' × '+dm(c.per)+', pre-shape into rounds, seam down, and bench rest '+R.ps.min+' min uncovered.</p>'+nt;
  case 'sh':return '<p>'+(R.ps.on?'':'Divide into '+c.n+' × '+dm(c.per)+'. ')+'Final shape as a batard: drag it toward you on an unfloured bench to build tension. Seam up in a '+dm(750)+' banneton dusted with rice flour. Cover.</p>';
  case 'wp':return '<p>Warm proof at '+td(R.wp.t)+' for '+hm(R.wp.h*60)+'.</p>'+nt;
@@ -647,7 +650,7 @@ document.addEventListener('click',function(e){
   else if(d.tr==='reset'){if(r2.tm){r2.tm.paused=false;delete r2.tm.rem;delete r2.tm.idle;r2.tm.end=Date.now()+r2.tm.m*60000}}
   else if(d.tr==='edit')askTimer(r2);
   else if(d.tr==='play'){var tm0=r2.tm;
-   if(tm0&&tm0.paused){if(tm0.idle){var D0=stepTimer(r2.cur,r2.rcp,r2);if(D0){tm0.m=D0.m;tm0.rem=D0.m*60000}}tm0.end=Date.now()+tm0.rem;tm0.paused=false;delete tm0.rem;delete tm0.idle}
+   if(tm0&&tm0.paused){if(tm0.idle){var D0=stepTimer(r2.cur,r2.rcp,r2);if(D0){tm0.m=D0.m;tm0.rem=D0.m*60000}if(r2.cur==='wp'||r2.cur==='fr')markAt(r2,r2.cur)}tm0.end=Date.now()+tm0.rem;tm0.paused=false;delete tm0.rem;delete tm0.idle}
    else if(tm0){tm0.rem=Math.max(0,tm0.end-Date.now());tm0.paused=true}
    else askTimer(r2)}
   save();render();tick();return}
