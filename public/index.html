@@ -70,6 +70,7 @@ details{margin-top:6px;font-size:13px}summary{color:var(--acc);cursor:pointer}
 .lrow{display:flex;align-items:center;gap:12px;width:100%;padding:14px 4px;border:0;background:none;color:var(--ink);font:inherit;cursor:pointer;text-align:left}.lrow .ld{font-weight:700;flex:1}.lrow .ic{width:20px;height:20px;color:var(--mute);transition:transform .15s}.lit.open .lrow .ic{transform:rotate(180deg)}
 .sw{position:relative;overflow:hidden}.swd,.sws{position:absolute;inset:0;border:0;color:#fff;font:inherit;font-weight:700;padding:0 26px;cursor:pointer}.swd{background:#c62828;text-align:right}.sws{background:#2f6fa3;text-align:left}.swd,.sws{visibility:hidden}.sw.l .swd,.sw.r .sws{visibility:visible}.sw>.lrow,.sw>.rr{position:relative;background:var(--bg);touch-action:pan-y;transition:transform .2s ease;will-change:transform;-webkit-user-select:none;user-select:none}.sw>.lrow.dg,.sw>.rr.dg{transition:none}
 .lx{padding:0 4px 14px}
+.alm{position:fixed;inset:0;z-index:1000;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;animation:almp 1s ease-in-out infinite alternate}@keyframes almp{from{filter:brightness(1)}to{filter:brightness(.82)}}.almb{width:100%;max-width:360px}.almi .ic{width:84px;height:84px;color:#fff}.almt{font-size:32px;font-weight:700;margin:12px 0 4px}.almd{font-size:20px;margin-bottom:6px}.almx{opacity:.9;min-height:1.3em;margin-bottom:28px}.alm .btn{background:#fff;color:var(--acc);font-size:20px;padding:16px;margin:0}
 .tres{border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0;text-align:center}.tbig{font-size:34px;font-weight:700;color:var(--acc);line-height:1.1}.tsub{color:var(--mute);margin-top:2px}.trng{margin-top:8px;font-weight:600}.tmt{display:flex;gap:4px;justify-content:center;margin:12px 0 4px}.tmt span{width:34px;height:6px;border-radius:3px;background:var(--line)}.tmt span.on{background:var(--acc)}.tcf{font-size:12px;color:var(--mute)}.tst{color:var(--mute);font-size:14px;text-align:right}.tinp{display:flex;align-items:center;gap:6px;color:var(--mute)}.tinp input{width:68px;text-align:right}.terr{color:#c62828;min-height:1.2em;margin:6px 0 0}
 .lvh{display:flex;align-items:center;gap:14px}.lvb{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;flex:none}.lvb svg{width:30px;height:30px}.lvk{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-weight:700}.lvn{font-size:24px;font-weight:700;line-height:1.15}.lvst{display:flex;gap:6px;margin:14px 0 4px}.lvst span{flex:1;height:6px;border-radius:3px}.lv3{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-bottom:12px}.lvs{display:flex;gap:10px;margin:0 0 12px}.lvs>div{flex:1;border:1px solid var(--line);border-radius:12px;padding:10px 12px}.lvs b{display:block;font-size:20px}.lvs small{color:var(--mute);font-size:12px}.lx .loaf{border:0;padding:0;margin:0}.lx .loaf .h{display:none}.lx .loaf>.note:first-of-type{margin-top:10px}
 .tr{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:7px 0;border-bottom:1px solid var(--div)}.tr span:last-child{color:var(--mute);text-align:right}
@@ -145,7 +146,7 @@ function save(){STS=Date.now();if(S.run&&S.run.rcp)S.run.mt=STS;persist();sched(
 function flush(){clearTimeout(stimer);if(FB&&USER)FB.pushSet(curSet(),STS)}
 function endRun(){S.run={mt:Date.now()};setBV(false)}
 function $(id){return document.getElementById(id)}
-var OZ=28.3495,VER='2026-11-28 build 50';
+var OZ=28.3495,VER='2026-11-28 build 51';
 function reloadApp(){var p=[];if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(a){return Promise.all(a.map(function(x){return x.unregister()}))}));if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!=='bb-ph'}).map(function(n){return caches.delete(n)}))}));Promise.all(p).catch(function(){}).then(function(){location.reload()})}
 var ICP={flour:'M9 3h6l-1 3c2.5 1.5 4 4 4 7 0 4-2.5 8-6 8s-6-4-6-8c0-3 1.5-5.5 4-7zM9.5 6h5M10 13h4',
 wheat:'M12 22V8M12 8C10.5 6.8 10.5 4.8 12 3c1.5 1.8 1.5 3.8 0 5zM12 12c-2.5 0-4-1.5-4-4 2.5 0 4 1.5 4 4zM12 12c2.5 0 4-1.5 4-4-2.5 0-4 1.5-4 4zM12 17c-2.5 0-4-1.5-4-4 2.5 0 4 1.5 4 4zM12 17c2.5 0 4-1.5 4-4-2.5 0-4 1.5-4 4z',
@@ -227,6 +228,9 @@ function profHtml(){return '<div class="card" style="text-align:center"><div sty
 function setHtml(){var rows=function(a){return a.join('')};
  return sgrp('General',erow('jar','Starter name','<input class="sin" id="sname" maxlength="40" placeholder="Name your starter" value="'+esc(S.sn||'')+'">')+erow('book','Next bake number','<input class="sin" id="nbake" type="number" inputmode="numeric" min="1" step="1" value="'+((+S.bn||0)+1)+'">')+'<div class="note" style="padding:4px 8px 0">The next bake you start gets this number, then it counts up from there.</div>'+erow('sun','Theme',sbs([['system','Auto'],['light','Light'],['dark','Dark']],THEME,function(v){return 'data-th="'+v+'"'}))+'<div class="note" style="padding:4px 8px 0">Auto follows your device. Theme applies to this device only.</div>')
  +sgrp('Units',erow('scale','Weights',sbs([[0,'Metric'],[1,'US']],S.lb?1:0,function(v){return 'data-k="lb" data-v="'+v+'"'}))+erow('therm','Temperature',sbs([[0,'°F'],[1,'°C']],S.tc?1:0,function(v){return 'data-k="tc" data-v="'+v+'"'}))+'<div class="note" style="padding:4px 8px 0">With US weights, recipe boxes take ounces. Saved bakes convert automatically.</div>')
+ +sgrp('Timers',erow('clock','Timer in notification area',sbs([[1,'On'],[0,'Off']],S.kt===0?0:1,function(v){return 'data-k="kt" data-v="'+v+'"'}))+'<div class="note" style="padding:4px 8px 0">Shows the running timer with a progress bar when you pull down the notification area. To stay active it plays a silent track, which can pause music or podcasts in other apps.</div>'
+  +erow('pin','Notify when a timer ends',sbs([[1,'On'],[0,'Off']],(S.nf&&window.Notification&&Notification.permission==='granted')?1:0,function(v){return 'data-ntf="'+v+'"'}))+'<div class="note" style="padding:4px 8px 0">'+(!window.Notification?'This browser does not support notifications here. On iPhone, add the app to your Home Screen first.':Notification.permission==='denied'?'Notifications are blocked for this site. Allow them in your browser or phone settings, then turn this on.':'Pops up a notification if the app is in the background when a timer ends.')+'</div>'
+  +erow('vol','Test alarm','<button class="sb" data-altest="1">Test</button>')+'<div class="note" style="padding:4px 8px 0">The alarm sounds and vibrates until you tap Dismiss. Sound follows the speaker button on the timer.</div>')
  +sgrp('Application',erow('reload','Refresh application','<button class="sb" data-rl="1">Refresh</button>')+'<div class="note" style="padding:4px 8px 0">Loads the latest version of the app. Your recipes and bakes stay saved.</div>')
  +'<details style="margin:6px 0 0"><summary>Import from the old GitHub sync</summary><div class="lbl">GitHub username</div><input id="gu" autocapitalize="none" autocorrect="off"><div class="lbl">Data repo name</div><input id="gr" value="sourdough-data" autocapitalize="none" autocorrect="off"><div class="lbl">Read-only access token</div><input id="gt" type="password" autocomplete="off"><button class="btn" data-imp="1">Import my old bakes</button><div class="note" id="imps"></div></details>'}
 function cp(o){return JSON.parse(JSON.stringify(o))}
@@ -264,7 +268,7 @@ function recipeSummary(R){var c=compute(R),q=function(a){return a.filter(Boolean
 function sbs(arr,cur,at){return '<div class="sbs">'+arr.map(function(v){return '<button class="sb'+(String(v[0])===String(cur)?' on':'')+'" '+at(v[0])+'>'+v[1]+'</button>'}).join('')+'</div>'}
 function echips(arr,cur,path){return sbs(arr,cur,function(v){return 'data-ek="'+path+'" data-ev="'+v+'"'})}
 function erow(icn,label,inner){return '<div class="srow"><span class="sri">'+ic(icn)+'</span><span class="sl">'+label+'</span>'+inner+'</div>'}
-function sgrp(title,rows){var ic0={General:'sliders',Units:'scale',Application:'gear'}[title]||'gear';return '<div class="card sgrp"><h2>'+ic(ic0)+title+'</h2>'+rows+'</div>'}
+function sgrp(title,rows){var ic0={General:'sliders',Units:'scale',Timers:'clock',Application:'gear'}[title]||'gear';return '<div class="card sgrp"><h2>'+ic(ic0)+title+'</h2>'+rows+'</div>'}
 function ef(label,path,val,o){o=o||{};return '<div><div class="lbl">'+label+'</div><input type="number" inputmode="decimal" step="any" data-e="'+path+'"'+(o.u?' data-u="'+o.u+'"':'')+(o.o?' data-o="1"':'')+(o.ph!=null?' placeholder="'+esc(o.ph)+'"':'')+' value="'+esc(val==null?'':val)+'"></div>'}
 function po(title,icn,path,on,bodyHtml,sub){var req=path===null;return '<div class="po'+(sub?' sub':'')+'"><div class="poh"><span class="pot">'+(icn?ic(icn):'')+title+'</span>'+(req?'':'<button class="pb'+(on?' x':'')+'" data-et="'+path+'" aria-label="'+(on?'Remove ':'Add ')+title+'">'+ic(on?'x':'plus')+'</button>')+'</div>'+((req||on)?'<div class="pob">'+bodyHtml+'</div>':'')+'</div>'}
 var FR=null;
@@ -563,11 +567,39 @@ function du(a,b){if(!a||!b)return '';var m=Math.round((b-a)/60000);return m>=60?
 var beeped=0;
 function fmtT(d){var h=Math.floor(d/3600),m=Math.floor(d%3600/60),s=d%60;return h?h+':'+p2(m)+':'+p2(s):m+':'+p2(s)}
 function tmInfo(t){if(!t)return {txt:'--:--',lb:'No timer for this step. Tap play or the pencil to set one.',due:false};var d=Math.round((t.paused?t.rem:t.end-Date.now())/1000);return {txt:d>0?fmtT(d):'0:00',lb:(d>0||t.paused?t.label:t.label+' — time is up')+(t.idle?' — tap play to start':t.paused?' (paused)':''),due:d<=0&&!t.paused}}
+var AUD=null,KAU='',ALU='',ALM=null,KA={on:false,sig:'',pos:0};
+function wavUrl(fn,sec,rate){var n=Math.round(sec*rate),b=new ArrayBuffer(44+n*2),v=new DataView(b),w=function(o,t){for(var i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+ w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+ for(var i=0;i<n;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,fn(i/rate)))*32767,true);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+function audEl(){if(!AUD){AUD=new Audio();AUD.loop=true;AUD.setAttribute('playsinline','');KAU=wavUrl(function(t){return .004*Math.sin(2*Math.PI*30*t)},1,8000);
+ ALU=wavUrl(function(t){var p=t%1.5,k=Math.floor(p/.2),q=p-k*.2;if(k>3||q>.12)return 0;var e=Math.min(1,q/.008,(.12-q)/.015),f=1046;return .9*e*(Math.sin(2*Math.PI*f*t)+.35*Math.sin(4*Math.PI*f*t))/1.35},1.5,11025)}return AUD}
+function audPlay(key){var a=audEl();if(a.dataset.u!==key){a.dataset.u=key;a.src=key==='al'?ALU:KAU}a.volume=1;try{var p=a.play();if(p&&p.catch)p.catch(function(){})}catch(e){}}
+function msSet(title,artist,album,pos){if(!('mediaSession' in navigator&&window.MediaMetadata))return;try{navigator.mediaSession.metadata=new MediaMetadata({title:title,artist:artist,album:album||'Sourdough',artwork:[{src:'icon-192.png',sizes:'192x192',type:'image/png'},{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});navigator.mediaSession.playbackState='playing';if(pos)navigator.mediaSession.setPositionState(pos)}catch(e){}}
+function msClear(){try{if('mediaSession' in navigator){navigator.mediaSession.metadata=null;navigator.mediaSession.playbackState='none'}}catch(e){}}
+function tmPause(){var r=S.run,t=r&&r.tm;if(t&&!t.paused&&!t.idle){t.rem=Math.max(0,t.end-Date.now());t.paused=true;save();render()}}
+function msInit(){if(msInit.d||!('mediaSession' in navigator))return;msInit.d=1;var h=function(n,f){try{navigator.mediaSession.setActionHandler(n,f)}catch(e){}};
+ h('pause',function(){if(ALM)dismissAlarm();else tmPause()});h('stop',function(){if(ALM)dismissAlarm()});h('play',function(){})}
+function alarmUI(){var el=$('alarm');if(!ALM){if(el)el.remove();return}
+ if(!el){el=document.createElement('div');el.id='alarm';el.className='alm';el.setAttribute('role','alertdialog');document.body.appendChild(el)}
+ el.innerHTML='<div class="almb"><span class="almi">'+ic('clock')+'</span><div class="almt">Time’s up</div><div class="almd">'+esc(ALM.label)+'</div><div class="almx">'+(ALM.late>90?'Finished at '+tm(ALM.end)+' ('+Math.max(1,Math.round(ALM.late/60))+' min ago)':'')+'</div><button class="btn" data-aldis="1">Dismiss</button></div>'}
+function fireAlarm(label,end,force){var late=(Date.now()-end)/1000;if(ALM&&ALM.vi)clearInterval(ALM.vi);
+ ALM={label:label||'Timer',end:end,late:late};var snd=force||(SND&&late<=120);msInit();
+ if(snd){audPlay('al');try{navigator.vibrate&&navigator.vibrate([400,200,400,200,400]);ALM.vi=setInterval(function(){try{navigator.vibrate([400,200,400,200,400])}catch(e){}},2200)}catch(e){}}
+ else if(AUD)AUD.pause();
+ KA.on=false;KA.sig='';msSet('Time’s up',ALM.label,'Sourdough');alarmUI();
+ try{if(window.Notification&&Notification.permission==='granted'&&S.nf&&(document.visibilityState!=='visible'||force)&&navigator.serviceWorker)navigator.serviceWorker.ready.then(function(reg){reg.showNotification('Time’s up: '+ALM.label,{body:'Open Sourdough to dismiss the alarm.',tag:'sd-timer',renotify:true,requireInteraction:true,vibrate:[400,200,400,200,400],icon:'icon-192.png',badge:'icon-192.png'})}).catch(function(){})}catch(e){}}
+function dismissAlarm(){if(ALM&&ALM.vi)clearInterval(ALM.vi);try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}ALM=null;if(AUD)AUD.pause();msClear();alarmUI();
+ try{navigator.serviceWorker&&navigator.serviceWorker.ready.then(function(reg){reg.getNotifications({tag:'sd-timer'}).then(function(l){l.forEach(function(n){n.close()})})}).catch(function(){})}catch(e){}}
+function ntfSync(){if(ALM)return;var r=S.run,t=r&&r.tm,on=S.kt!==0&&USER&&t&&!t.paused&&!t.idle&&t.end>Date.now();
+ if(!on){if(KA.on){KA.on=false;KA.sig='';if(AUD)AUD.pause();msClear()}return}
+ msInit();var a=audEl();if(a.paused||a.dataset.u!=='ka')audPlay('ka');
+ var sig=t.end+'|'+t.label+'|'+t.m;if(!KA.on||sig!==KA.sig||Date.now()-KA.pos>30000){KA.on=true;KA.sig=sig;KA.pos=Date.now();var tot=t.m*60,left=Math.max(0,(t.end-Date.now())/1000);
+  msSet(t.label||'Timer','Ends '+tm(t.end),'Bake #'+(r.bn||'')+' · '+((r.rcp&&r.rcp.name)||'Sourdough'),{duration:tot,position:Math.max(0,Math.min(tot,tot-left)),playbackRate:1})}}
 function tick(){if(PRD&&!busy()){PRD=false;render()}var t=run().tm,el=$('tdisp');
  var bf=document.querySelector('.trf[data-live]');if(bf){var bp=stepPct(run());bf.style.width=bp+'%';bf.dataset.w=bp;LB.w=bp}
  if(el){var i=tmInfo(t);el.textContent=i.txt;el.parentNode.classList.toggle('due',i.due);var lb=$('tlbl');if(lb)lb.textContent=i.lb}
- if(t&&!t.paused){var d=Math.round((t.end-Date.now())/1000);
-  if(d<=0&&d>-60&&beeped!==t.end){beeped=t.end;if(SND){try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}try{var a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator();o.connect(a.destination);o.frequency.value=880;o.start();setTimeout(function(){o.stop()},700)}catch(e){}}}};if(USER&&checkDone()){if(busy())PRD=true;else render()}}
+ var t3=run().tm;if(t3&&!t3.paused&&!t3.idle&&t3.end<=Date.now()&&t3.ack!==t3.end){t3.ack=t3.end;fireAlarm(t3.label,t3.end);save()}
+ ntfSync();if(USER&&checkDone()){if(busy())PRD=true;else render()}}
 function idleTimer(r){var D=stepTimer(r.cur,r.rcp,r);r.tm=D?{m:D.m,paused:true,idle:true,rem:D.m*60000,label:D.l}:null}
 function arrive(r){r.tp=false;r.tm=null;if(['bk','wp','fr'].indexOf(r.cur)>=0&&!(r.ts&&r.ts[r.cur])&&stepTimer(r.cur,r.rcp,r)){r.tp=true;idleTimer(r)}}
 function advance(r){var ids=stepsFor(r.rcp).map(function(x){return x.id}),i=ids.indexOf(r.cur);r.ts=r.ts||{};markAt(r,r.cur);if(!r.ts[r.cur])r.ts[r.cur]=Date.now();r.cur=ids[Math.min(i+1,ids.length-1)];syncSt(r);arrive(r)}
@@ -578,6 +610,7 @@ function beginStep(){var r=run(),D=stepTimer(r.cur,r.rcp,r);markAt(r,r.cur);if(D
 function checkDone(){var r=S.run;if(!r||!r.rcp||!r.tm||r.tm.paused||!r.cur||(r.st!=='ferm'&&r.st!=='bake'))return false;
  r.ts=r.ts||{};if(r.ts[r.cur]||!contLbl(r.cur,r.rcp))return false;
  if(r.tm.end-Date.now()>0)return false;
+ if(r.tm.ack!==r.tm.end){r.tm.ack=r.tm.end;fireAlarm(r.tm.label,r.tm.end)}
  r.ts[r.cur]=Math.min(Date.now(),r.tm.end);r.tm=null;r.tp=true;save();return true}
 function prevStep(){var r=run(),ids=curIds(),i=ids.indexOf(r.cur);r.cur=ids[Math.max(0,i-1)];syncSt(r);arrive(r)}
 function finish(){var r=run(),R=cp(r.rcp),a=r.act||{},f=r.f||{},t=r.ts||{},A=atm(r),c=compute(R),N=function(x){var v=parseFloat(x);return isNaN(v)?'':v},u=function(k,rec){var v=parseFloat(a[k]);return isNaN(v)?rec:v};
@@ -684,6 +717,15 @@ document.addEventListener('click',function(e){var rb=e.target.closest('[data-trs
  if(!(min>=15)||min>4320){fail('Enter the total time in hours and minutes (at least 15 minutes).');return}
  var L=tlog(k);var ne={id:Date.now(),ts:Date.now(),t:Math.round(tF*10)/10,r:Math.round(r*10)/10,m:Math.round(min)};if(k==='lv')ne.g=tgl();L.push(ne);if(L.length>500)L.splice(0,L.length-500);
  TLI['t_'+k+'_lr']='';TLI['t_'+k+'_lh']='';TLI['t_'+k+'_lm']='';TLI['t_'+k+'_lt']=g('lt').value;TOP[k]=true;save();render()});
+})();
+(function(){
+document.addEventListener('click',function(e){var d=e.target.closest('[data-aldis]');if(d){dismissAlarm();return}
+ var t=e.target.closest('[data-altest]');if(t){e.stopPropagation();fireAlarm('Test alarm',Date.now(),true);return}
+ var b=e.target.closest('[data-ntf]');if(!b)return;e.stopPropagation();
+ if(b.dataset.ntf==='0'){S.nf=0;save();render();return}
+ if(!window.Notification){msg('This browser does not support notifications here.');return}
+ Notification.requestPermission().then(function(p){S.nf=p==='granted'?1:0;if(p!=='granted')msg('Notifications are blocked. Allow them for this site in your browser or phone settings.');save();render()})});
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&ALM)alarmUI()});
 })();
 (function(){var sx=0,sy=0,cx=0,base=0,row=null,drag=false,open=null,sup=false,W=96;
 function setX(r,x,anim){r.classList.toggle('dg',!anim);r.style.transform=x?'translateX('+x+'px)':'';var p=r.parentNode;p.classList.toggle('l',x<0);p.classList.toggle('r',x>0)}
