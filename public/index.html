@@ -144,7 +144,7 @@ function save(){STS=Date.now();if(S.run&&S.run.rcp)S.run.mt=STS;persist();sched(
 function flush(){clearTimeout(stimer);if(FB&&USER)FB.pushSet(curSet(),STS)}
 function endRun(){S.run={mt:Date.now()};setBV(false)}
 function $(id){return document.getElementById(id)}
-var OZ=28.3495,VER='2026-11-28 build 42';
+var OZ=28.3495,VER='2026-11-28 build 43';
 function reloadApp(){var p=[];if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(a){return Promise.all(a.map(function(x){return x.unregister()}))}));if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!=='bb-ph'}).map(function(n){return caches.delete(n)}))}));Promise.all(p).catch(function(){}).then(function(){location.reload()})}
 var ICP={flour:'M9 3h6l-1 3c2.5 1.5 4 4 4 7 0 4-2.5 8-6 8s-6-4-6-8c0-3 1.5-5.5 4-7zM9.5 6h5M10 13h4',
 wheat:'M12 22V8M12 8C10.5 6.8 10.5 4.8 12 3c1.5 1.8 1.5 3.8 0 5zM12 12c-2.5 0-4-1.5-4-4 2.5 0 4 1.5 4 4zM12 12c2.5 0 4-1.5 4-4-2.5 0-4 1.5-4 4zM12 17c-2.5 0-4-1.5-4-4 2.5 0 4 1.5 4 4zM12 17c2.5 0 4-1.5 4-4-2.5 0-4 1.5-4 4z',
@@ -347,7 +347,7 @@ function lvlHtml(){var st=bakerStats(),a=Math.round(st.avg*100)/100,w=Math.round
  else if(L===2)nx='You’re at the top. Keep baking 3+ loaves a week with a 4.8+ average to stay Master.';
  else{var nd=L===0?[1,4,'Intermediate']:[3,4.8,'Master'],p=[];if(w<nd[0])p.push(nd[0]+'+ '+(nd[0]>1?'loaves':'loaf')+' a week (now '+f(w)+')');if(a<nd[1])p.push(nd[1].toFixed(1)+'+ average rating (now '+(st.rated?f(a):'none yet')+')');nx='To reach '+nd[2]+': '+p.join(' and ')+'.'}
  var steps=[0,1,2].map(function(i){return '<span style="background:'+(i<=L?BL[i].c:'var(--line)')+'"></span>'}).join('');
- return '<div class="card"><div class="lvh"><span class="lvb" style="background:'+B.c+'">'+B.i+'</span><div><div class="lvk">Baker level</div><div class="lvn">'+B.n+'</div></div></div><div class="lvst">'+steps+'</div><div class="lv3"><span>Apprentice</span><span>Intermediate</span><span>Master</span></div><div class="lvs"><div><b>'+f(w)+'</b><small>loaves per week</small></div><div><b>'+(st.rated?f(a)+' ★':'—')+'</b><small>average rating</small></div></div><div class="note" style="margin:0">'+nx+'</div><div class="note" style="margin:6px 0 0;font-size:12px">Based on your last 4 weeks of baking. Your level drops if you stop baking or your ratings slip.</div></div>'}
+ return '<div class="card"><div class="lvh"><span class="lvb" style="background:'+B.c+'">'+B.i+'</span><div><div class="lvk">Sourdough Level</div><div class="lvn">'+B.n+'</div></div></div><div class="lvst">'+steps+'</div><div class="lv3"><span>Apprentice</span><span>Intermediate</span><span>Master</span></div><div class="lvs"><div><b>'+f(w)+'</b><small>loaves per week</small></div><div><b>'+(st.rated?f(a)+' ★':'—')+'</b><small>average rating</small></div></div><div class="note" style="margin:0">'+nx+'</div><div class="note" style="margin:6px 0 0;font-size:12px">Based on your last 4 weeks of baking. Your level drops if you stop baking or your ratings slip.</div></div>'}
 function bakesHtml(){var h='',r=run();
  if(inBake()){var R=r.rcp;prepRun(r);var tab=BTAB||r.st;
   h+=tabsHtml(r,tab)+'<div class="bn">'+R.batch+'x batch</div>'+(tab==='plan'?planHtml(r,R):tab==='done'?doneHtml(r,R):trackHtml(r,R,tab))+'<button class="btn s" data-rst="1" style="margin:4px 0 12px">Discard this bake</button>';return h}
