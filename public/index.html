@@ -70,6 +70,7 @@ details{margin-top:6px;font-size:13px}summary{color:var(--acc);cursor:pointer}
 .lrow{display:flex;align-items:center;gap:12px;width:100%;padding:14px 4px;border:0;background:none;color:var(--ink);font:inherit;cursor:pointer;text-align:left}.lrow .ld{font-weight:700;flex:1}.lrow .ic{width:20px;height:20px;color:var(--mute);transition:transform .15s}.lit.open .lrow .ic{transform:rotate(180deg)}
 .sw{position:relative;overflow:hidden}.swd,.sws{position:absolute;inset:0;border:0;color:#fff;font:inherit;font-weight:700;padding:0 26px;cursor:pointer}.swd{background:#c62828;text-align:right}.sws{background:#2f6fa3;text-align:left}.swd,.sws{visibility:hidden}.sw.l .swd,.sw.r .sws{visibility:visible}.sw>.lrow,.sw>.rr{position:relative;background:var(--bg);touch-action:pan-y;transition:transform .2s ease;will-change:transform;-webkit-user-select:none;user-select:none}.sw>.lrow.dg,.sw>.rr.dg{transition:none}
 .lx{padding:0 4px 14px}
+.tres{border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0;text-align:center}.tbig{font-size:34px;font-weight:700;color:var(--acc);line-height:1.1}.tsub{color:var(--mute);margin-top:2px}.trng{margin-top:8px;font-weight:600}.tmt{display:flex;gap:4px;justify-content:center;margin:12px 0 4px}.tmt span{width:34px;height:6px;border-radius:3px;background:var(--line)}.tmt span.on{background:var(--acc)}.tcf{font-size:12px;color:var(--mute)}.tst{color:var(--mute);font-size:14px;text-align:right}.tinp{display:flex;align-items:center;gap:6px;color:var(--mute)}.tinp input{width:68px;text-align:right}.terr{color:#c62828;min-height:1.2em;margin:6px 0 0}
 .lvh{display:flex;align-items:center;gap:14px}.lvb{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;flex:none}.lvb svg{width:30px;height:30px}.lvk{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-weight:700}.lvn{font-size:24px;font-weight:700;line-height:1.15}.lvst{display:flex;gap:6px;margin:14px 0 4px}.lvst span{flex:1;height:6px;border-radius:3px}.lv3{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-bottom:12px}.lvs{display:flex;gap:10px;margin:0 0 12px}.lvs>div{flex:1;border:1px solid var(--line);border-radius:12px;padding:10px 12px}.lvs b{display:block;font-size:20px}.lvs small{color:var(--mute);font-size:12px}.lx .loaf{border:0;padding:0;margin:0}.lx .loaf .h{display:none}.lx .loaf>.note:first-of-type{margin-top:10px}
 .tr{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:7px 0;border-bottom:1px solid var(--div)}.tr span:last-child{color:var(--mute);text-align:right}
 .btn .ic{color:inherit}
@@ -144,7 +145,7 @@ function save(){STS=Date.now();if(S.run&&S.run.rcp)S.run.mt=STS;persist();sched(
 function flush(){clearTimeout(stimer);if(FB&&USER)FB.pushSet(curSet(),STS)}
 function endRun(){S.run={mt:Date.now()};setBV(false)}
 function $(id){return document.getElementById(id)}
-var OZ=28.3495,VER='2026-11-28 build 45';
+var OZ=28.3495,VER='2026-11-28 build 47';
 function reloadApp(){var p=[];if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(a){return Promise.all(a.map(function(x){return x.unregister()}))}));if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!=='bb-ph'}).map(function(n){return caches.delete(n)}))}));Promise.all(p).catch(function(){}).then(function(){location.reload()})}
 var ICP={flour:'M9 3h6l-1 3c2.5 1.5 4 4 4 7 0 4-2.5 8-6 8s-6-4-6-8c0-3 1.5-5.5 4-7zM9.5 6h5M10 13h4',
 wheat:'M12 22V8M12 8C10.5 6.8 10.5 4.8 12 3c1.5 1.8 1.5 3.8 0 5zM12 12c-2.5 0-4-1.5-4-4 2.5 0 4 1.5 4 4zM12 12c2.5 0 4-1.5 4-4-2.5 0-4 1.5-4 4zM12 17c-2.5 0-4-1.5-4-4 2.5 0 4 1.5 4 4zM12 17c2.5 0 4-1.5 4-4-2.5 0-4 1.5-4 4z',
@@ -183,7 +184,7 @@ pin:'M12 2L6 10A7.5 7.5 0 1 0 18 10z',
 signout:'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',
 scale:'M12 3v18M5 21h14M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z'},
 IK={bf:'flour',ww:'wheat',w:'water',lv:'jar',sa:'salt'};
-var ICF={cancel:'m336-280 144-144 144 144 56-56-144-144 144-144-56-56-144 144-144-144-56 56 144 144-144 144 56 56ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Z',addc:'M440-280h80v-160h160v-80H520v-160h-80v160H280v80h160v160Zm40 200q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Z',mbook:'M560-564v-68q33-14 67.5-21t72.5-7q26 0 51 4t49 10v64q-24-9-48.5-13.5T700-600q-38 0-73 9.5T560-564Zm0 220v-68q33-14 67.5-21t72.5-7q26 0 51 4t49 10v64q-24-9-48.5-13.5T700-380q-38 0-73 9t-67 27Zm0-110v-68q33-14 67.5-21t72.5-7q26 0 51 4t49 10v64q-24-9-48.5-13.5T700-490q-38 0-73 9.5T560-454Zm-40 176q44-21 88.5-31.5T700-320q36 0 70.5 6t69.5 18v-396q-33-14-68.5-21t-71.5-7q-47 0-93 12t-87 36v394Zm-40 118q-48-38-104-59t-116-21q-42 0-82.5 11T100-198q-21 11-40.5-1T40-234v-482q0-11 5.5-21T62-752q47-23 96.5-35.5T260-800q58 0 113.5 15T480-740q51-30 106.5-45T700-800q52 0 101.5 12.5T898-752q11 5 16.5 15t5.5 21v482q0 23-19.5 35t-40.5 1q-37-20-77.5-31T700-240q-60 0-116 21t-104 59Z',assign:'M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h168q13-36 43.5-58t68.5-22q38 0 68.5 22t43.5 58h168q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm80-160h280v-80H280v80Zm0-160h400v-80H280v80Zm0-160h400v-80H280v80Zm200-190q13 0 21.5-8.5T510-820q0-13-8.5-21.5T480-850q-13 0-21.5 8.5T450-820q0 13 8.5 21.5T480-790Z',cog:'m370-80-16-128q-13-5-24.5-12T307-235l-119 50L78-375l103-78q-1-7-1-13.5v-27q0-6.5 1-13.5L78-585l110-190 119 50q11-8 23-15t24-12l16-128h220l16 128q13 5 24.5 12t22.5 15l119-50 110 190-103 78q1 7 1 13.5v27q0 6.5-2 13.5l103 78-110 190-118-50q-11 8-23 15t-24 12L590-80H370Zm112-260q58 0 99-41t41-99q0-58-41-99t-99-41q-59 0-99.5 41T342-480q0 58 40.5 99t99.5 41Z'};
+var ICF={build:'M686-132 444-376q-20 8-40.5 12t-43.5 4q-100 0-170-70t-70-170q0-36 10-68.5t28-61.5l146 146 72-72-146-146q29-18 61.5-28t68.5-10q100 0 170 70t70 170q0 23-4 43.5T584-516l244 242q12 12 12 29t-12 29l-84 84q-12 12-29 12t-29-12Z',cancel:'m336-280 144-144 144 144 56-56-144-144 144-144-56-56-144 144-144-144-56 56 144 144-144 144 56 56ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Z',addc:'M440-280h80v-160h160v-80H520v-160h-80v160H280v80h160v160Zm40 200q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Z',mbook:'M560-564v-68q33-14 67.5-21t72.5-7q26 0 51 4t49 10v64q-24-9-48.5-13.5T700-600q-38 0-73 9.5T560-564Zm0 220v-68q33-14 67.5-21t72.5-7q26 0 51 4t49 10v64q-24-9-48.5-13.5T700-380q-38 0-73 9t-67 27Zm0-110v-68q33-14 67.5-21t72.5-7q26 0 51 4t49 10v64q-24-9-48.5-13.5T700-490q-38 0-73 9.5T560-454Zm-40 176q44-21 88.5-31.5T700-320q36 0 70.5 6t69.5 18v-396q-33-14-68.5-21t-71.5-7q-47 0-93 12t-87 36v394Zm-40 118q-48-38-104-59t-116-21q-42 0-82.5 11T100-198q-21 11-40.5-1T40-234v-482q0-11 5.5-21T62-752q47-23 96.5-35.5T260-800q58 0 113.5 15T480-740q51-30 106.5-45T700-800q52 0 101.5 12.5T898-752q11 5 16.5 15t5.5 21v482q0 23-19.5 35t-40.5 1q-37-20-77.5-31T700-240q-60 0-116 21t-104 59Z',assign:'M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h168q13-36 43.5-58t68.5-22q38 0 68.5 22t43.5 58h168q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm80-160h280v-80H280v80Zm0-160h400v-80H280v80Zm0-160h400v-80H280v80Zm200-190q13 0 21.5-8.5T510-820q0-13-8.5-21.5T480-850q-13 0-21.5 8.5T450-820q0 13 8.5 21.5T480-790Z',cog:'m370-80-16-128q-13-5-24.5-12T307-235l-119 50L78-375l103-78q-1-7-1-13.5v-27q0-6.5 1-13.5L78-585l110-190 119 50q11-8 23-15t24-12l16-128h220l16 128q13 5 24.5 12t22.5 15l119-50 110 190-103 78q1 7 1 13.5v27q0 6.5-2 13.5l103 78-110 190-118-50q-11 8-23 15t-24 12L590-80H370Zm112-260q58 0 99-41t41-99q0-58-41-99t-99-41q-59 0-99.5 41T342-480q0 58 40.5 99t99.5 41Z'};
 function ic(n){if(ICF[n])return '<svg class="ic" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="'+ICF[n]+'"/></svg>';return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+ICP[n]+'"/></svg>'}
 function dm(g){g=+g;if(!S.lb)return Math.round(g).toLocaleString()+' g';var o=g/OZ,lb=Math.floor(o/16+1e-9),r=Math.round((o-lb*16)*10)/10;if(r>=16){lb++;r=0}return lb?lb+' lb '+r+' oz':r+' oz'}
 function wv(g){return S.lb?Math.round(g/OZ*100)/100:g}
@@ -197,12 +198,12 @@ function SN(){return (S.sn||'').trim()}
 var THEME='system';try{var t0=localStorage.getItem('bb-theme');if(t0==='light'||t0==='dark')THEME=t0}catch(e){}
 function applyTheme(){var h=document.documentElement;if(THEME==='system')h.removeAttribute('data-theme');else h.setAttribute('data-theme',THEME);var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',getComputedStyle(h).getPropertyValue('--hdr').trim()||'#2f6fa3')}
 try{var mq=window.matchMedia('(prefers-color-scheme: dark)');if(mq.addEventListener)mq.addEventListener('change',applyTheme)}catch(e){}
-var PG=['recipes','editor','bakes','settings','profile'],TT={recipes:'Recipes',editor:'Recipe',bakes:'Bakes',settings:'Settings',profile:'Profile'},PAGE='recipes',EXP={},ED=null,EDD=false;
+var PG=['recipes','editor','bakes','tools','settings','profile'],TT={recipes:'Recipes',editor:'Recipe',bakes:'Bakes',tools:'Tools',settings:'Settings',profile:'Profile'},PAGE='recipes',EXP={},ED=null,EDD=false;
 try{var sp0=localStorage.getItem('bb-page');sp0={recipe:'recipes',bake:'bakes',loaves:'bakes'}[sp0]||sp0;if(PG.indexOf(sp0)>=0&&sp0!=='editor'&&sp0!=='profile')PAGE=sp0}catch(e){}
 function uname(){return USER.displayName||USER.email||'Signed in'}
 function avHtml(px){var n=uname(),ph=USER.photoURL,ini=esc(String(n).charAt(0).toUpperCase());
  return '<span class="av"'+(px?' style="width:'+px+'px;height:'+px+'px;font-size:'+Math.round(px*.43)+'px"':'')+'>'+ini+(ph?'<img src="'+esc(ph)+'" alt="" referrerpolicy="no-referrer" onerror="this.remove()">':'')+'</span>'}
-function navHtml(){var it=[['recipes','mbook','Recipes'],['bakes','assign','Bakes'],['settings','cog','Settings']],cur=PAGE==='editor'?'recipes':PAGE;
+function navHtml(){var it=[['recipes','mbook','Recipes'],['bakes','assign','Bakes'],['tools','build','Tools'],['settings','cog','Settings']],cur=PAGE==='editor'?'recipes':PAGE;
  return '<div class="nbrand"><img src="logo.png" alt=""><span>Sourdough</span></div>'
  +it.map(function(x){return '<button class="ni'+(cur===x[0]?' on':'')+'" data-pg="'+x[0]+'">'+ic(x[1])+'<span>'+x[2]+'</span></button>'}).join('')
  +'<div class="nh">Account</div><button class="ni'+(PAGE==='profile'?' on':'')+'" data-pg="profile">'+avHtml(0)+'<span class="nm">'+esc(uname())+'</span></button>'
@@ -348,6 +349,57 @@ function lvlHtml(){var st=bakerStats(),a=Math.round(st.avg*100)/100,w=Math.round
  else{var nd=L===0?[1,4,'Intermediate']:[3,4.8,'Master'],p=[];if(w<nd[0])p.push(nd[0]+'+ '+(nd[0]>1?'loaves':'loaf')+' a week (now '+f(w)+')');if(a<nd[1])p.push(nd[1].toFixed(1)+'+ average rating (now '+(st.rated?f(a):'none yet')+')');nx='To reach '+nd[2]+': '+p.join(' and ')+'.'}
  var steps=[0,1,2].map(function(i){return '<span style="background:'+(i<=L?BL[i].c:'var(--line)')+'"></span>'}).join('');
  return '<div class="card"><div class="lvh"><span class="lvb" style="background:'+B.c+'">'+B.i+'</span><div><div class="lvk">Sourdough Level</div><div class="lvn">'+B.n+'</div></div></div><div class="lvst">'+steps+'</div><div class="lv3"><span>Apprentice</span><span>Intermediate</span><span>Master</span></div><div class="lvs"><div><b>'+f(w)+'</b><small>loaves per week</small></div><div><b>'+(st.rated?f(a)+' ★':'—')+'</b><small>average rating</small></div></div><div class="note" style="margin:0">'+nx+'</div><div class="note" style="margin:6px 0 0;font-size:12px">Based on your last 4 weeks of baking. Your level drops if you stop baking or your ratings slip.</div></div>'}
+var TK={lv:{a0:Math.log(Math.LN2/8),rise:100},bk:{a0:Math.log(Math.log(1.5)/5.5),rise:50}},TB=0.045,TLI={},TOP={lv:false,bk:false};
+function tlog(k){var t=S.tools;if(!t||typeof t!=='object')t=S.tools={lv:[],bk:[]};if(!Array.isArray(t[k]))t[k]=[];return t[k]}
+var TRAT=['1:1:1','1:2:2','1:4:4'];
+function tfit(k){var P=TK[k],now=Date.now(),G={},obs=[],Wxx=0,Wxy=0,lv=k==='lv',pri=lv?{'1:1:1':P.a0+.64,'1:2:2':P.a0+.3,'1:4:4':P.a0}:{x:P.a0};
+ Object.keys(pri).forEach(function(q){G[q]={W:0,Wx:0,Wy:0,n:0}});
+ tlog(k).forEach(function(o){var T=+o.t,r=+o.r,m=+o.m,q=lv?(pri[o.g]!==undefined?o.g:'1:4:4'):'x';if(!(m>0&&r>0&&isFinite(T)))return;
+  var y=Math.log(Math.log(1+r/100)/(m/60)),x=T-75,age=Math.max(0,(now-(+o.ts||now))/864e5),w=Math.max(.1,Math.pow(.5,age/120)),Q=G[q];
+  Q.W+=w;Q.Wx+=w*x;Q.Wy+=w*y;Q.n++;Wxx+=w*x*x;Wxy+=w*x*y;obs.push({x:x,y:y,w:w,r:r,q:q})});
+ var la=.35,lb=120,num=Wxy+lb*TB,den=Wxx+lb,W=0,se=0,lr=Math.log(1+P.rise/100),sw=1,b;
+ Object.keys(G).forEach(function(q){var Q=G[q],d=Q.W+la;den-=Q.Wx*Q.Wx/d;num-=Q.Wx*(Q.Wy+la*pri[q])/d});
+ b=num/den;Object.keys(G).forEach(function(q){var Q=G[q];Q.a=(Q.Wy+la*pri[q]-Q.Wx*b)/(Q.W+la)});
+ obs.forEach(function(o){var e=o.y-G[o.q].a-b*o.x;se+=o.w*e*e;W+=o.w;lr+=o.w*Math.log(1+o.r/100);sw+=o.w});
+ return{G:G,b:b,s:Math.sqrt((se+2*.0625)/(W+2)),n:obs.length,pk:(Math.exp(lr/sw)-1)*100,obs:obs}}
+function tpred(k,tF,rise,q){var F=tfit(k),q2=k==='lv'?q||'1:4:4':'x',Q=F.G[q2],T=Math.max(40,Math.min(110,tF)),rt=rise||F.pk,min=Math.log(1+rt/100)/Math.exp(Q.a+F.b*(T-75))*60;
+ return{min:min,lo:min*Math.exp(-F.s),hi:min*Math.exp(F.s),n:F.n,nq:Q.n,s:F.s,pk:F.pk,near:F.obs.some(function(o){return o.q===q2&&Math.abs(o.x+75-T)<=5})}}
+function tfm(m){m=Math.round(m);var h=Math.floor(m/60),r=m%60;return h?(r?h+'h '+r+'m':h+'h'):r+'m'}
+function tsorted(k){return tlog(k).slice().sort(function(a,b){return (+b.ts||0)-(+a.ts||0)})}
+function tval(id,def){return TLI[id]!==undefined?TLI[id]:def}
+function tdefT(k){var L=tsorted(k);return L.length?tv(+L[0].t):tv(75)}
+function tdefR(){var L=tsorted('bk');return L.length?+L[0].r:50}
+function tdefG(){var L=tsorted('lv');return L.length&&TRAT.indexOf(L[0].g)>=0?L[0].g:'1:4:4'}
+function tgp(){return tval('t_lv_g',tdefG())}
+function tgl(){return tval('t_lv_lg',tgp())}
+function resHtml(k){var v=parseFloat(tval('t_'+k+'_p',tdefT(k))),rise=0,q=k==='lv'?tgp():'x';
+ if(!isFinite(v))return '<div class="tsub">Enter a temperature to see a prediction.</div>';
+ if(k==='bk'){rise=parseFloat(tval('t_bk_r',tdefR()));if(!(rise>0))return '<div class="tsub">Enter a target rise to see a prediction.</div>'}
+ var tF=tf(v),p=tpred(k,tF,rise,q),lv=p.nq===0?0:p.nq<3?1:p.nq<8?2:p.nq<20?3:4,lb=['Starting estimate. Log your first result'+(k==='lv'?' at this ratio':'')+' to begin learning.','Learning','Getting better','Well calibrated','Dialed in'][lv];
+ return '<div class="tbig">'+tfm(p.min)+'</div><div class="tsub">'+(k==='lv'?'for your '+q+' levain to peak at '+td(tF):'for bulk to reach +'+rise+'% at '+td(tF))+'</div>'
+ +'<div class="trng">Usually between '+tfm(p.lo)+' and '+tfm(p.hi)+'</div>'
+ +(k==='lv'?'<div class="tcf" style="margin-top:4px">Based on a typical peak of about +'+Math.round(p.pk)+'% rise</div>':'')
+ +'<div class="tmt">'+[1,2,3,4].map(function(i){return '<span'+(i<=lv?' class="on"':'')+'></span>'}).join('')+'</div>'
+ +'<div class="tcf">'+lb+(p.nq?' '+p.nq+' result'+(p.nq>1?'s':'')+' logged'+(k==='lv'?' at '+q+(p.n>p.nq?' ('+p.n+' in total)':''):'')+'.':'')+' Typical error about ±'+Math.round(p.s*100)+'%.</div>'
+ +(p.nq&&!p.near?'<div class="tcf" style="margin-top:6px">Nothing logged near this temperature yet, so this is stretched from your other results.</div>':'')
+ +(k==='lv'&&!p.nq&&p.n?'<div class="tcf" style="margin-top:6px">Nothing logged at this ratio yet. The temperature trend comes from your other results.</div>':'')}
+function tdt(ts){var d=new Date(+ts);return isNaN(d)?'':['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+' '+d.getDate()}
+function toolCard(k){var lv=k==='lv',L=tsorted(k),pid='t_'+k+'_p',inp=function(id,def,step,ph){return '<input class="sin" data-tool="1" id="'+id+'" type="number" inputmode="decimal" step="'+step+'" value="'+esc(String(tval(id,def)))+'"'+(ph?' placeholder="'+ph+'"':'')+'>'};
+ var h='<div class="card sgrp"><h2>'+ic(lv?'jar':'bubble')+(lv?'Levain peak predictor':'Bulk fermentation predictor')+'</h2>'
+ +'<div class="note">'+(lv?'Predicts how long your levain takes to peak at a given feed ratio and temperature.':'Predicts how long bulk fermentation takes to reach a rise at a given temperature.')+' It learns from every result you log.</div>'
+ +(lv?erow('jar','Feed ratio',sbs(TRAT.map(function(x){return [x,x]}),tgp(),function(v){return 'data-trs="p|'+v+'"'})):'')+erow('therm','Temperature ('+tu()+')',inp(pid,tdefT(k),'0.1'))
+ +(lv?'':erow('bubble','Target rise (%)',inp('t_bk_r',tdefR(),'1')))
+ +'<div class="tres" id="tres-'+k+'">'+resHtml(k)+'</div>'
+ +'<div class="sec" style="margin-top:16px">'+ic('pencil')+'Log a result</div>'
+ +'<div class="note">'+(lv?'When your levain reaches its peak, log the feed ratio, the average temperature it sat at, how much it rose, and the time since you fed it.':'When bulk ends, log the average dough temperature, how much it rose, and the total time since mixing.')+'</div>'
+ +(lv?erow('jar','Feed ratio',sbs(TRAT.map(function(x){return [x,x]}),tgl(),function(v){return 'data-trs="l|'+v+'"'})):'')+erow('therm','Temperature ('+tu()+')',inp('t_'+k+'_lt',tdefT(k),'0.1'))
+ +erow('bubble',lv?'Rise at peak (%)':'Rise (%)',inp('t_'+k+'_lr','','1','e.g. '+(lv?'100':'50')))
+ +erow('clock','Total time','<span class="tinp"><input data-tool="1" id="t_'+k+'_lh" type="number" inputmode="numeric" min="0" step="1" value="'+esc(String(tval('t_'+k+'_lh','')))+'" placeholder="0">h <input data-tool="1" id="t_'+k+'_lm" type="number" inputmode="numeric" min="0" max="59" step="1" value="'+esc(String(tval('t_'+k+'_lm','')))+'" placeholder="0">m</span>')
+ +'<div class="terr" id="terr-'+k+'" role="alert"></div><button class="btn" data-tsave="'+k+'" style="margin-top:6px">Save result</button>';
+ if(L.length){h+='<button class="pbh'+(TOP[k]?' open':'')+'" data-tpo="'+k+'" aria-expanded="'+TOP[k]+'" style="margin-top:18px"><span>'+ic('assign')+'Your results <small>('+L.length+')</small></span>'+ic('chev')+'</button>';
+  if(TOP[k])h+='<div class="note" style="margin-top:0">Swipe left on a result to delete it.</div>'+L.map(function(o){return '<div class="lit"><div class="sw"><button class="swd" data-swtdel="'+k+':'+o.id+'" aria-label="Delete result">Delete</button><div class="lrow"><span class="ld">'+tdt(o.ts)+'</span><span class="tst">'+(k==='lv'?(TRAT.indexOf(o.g)>=0?o.g:'1:4:4')+' · ':'')+tv(+o.t)+tu()+' · +'+(+o.r)+'% · '+tfm(+o.m)+'</span></div></div></div>'}).join('')}
+ return h+'</div>'}
+function toolsHtml(){return toolCard('lv')+toolCard('bk')}
 function bakesHtml(){var h='',r=run();
  if(inBake()){var R=r.rcp;prepRun(r);var tab=BTAB||r.st;
   h+=tabsHtml(r,tab)+'<div class="bn">'+R.batch+'x batch</div>'+(tab==='plan'?planHtml(r,R):tab==='done'?doneHtml(r,R):trackHtml(r,R,tab))+'<button class="btn s" data-rst="1" style="margin:4px 0 12px">Discard this bake</button>';return h}
@@ -550,12 +602,12 @@ function body(id,r,R,c,am){var f=r.f||{},fi=function(k,lb){return '<div class="l
 function render(){document.body.classList.toggle('out',!USER);
  if(!USER){closeNav();$('ptitle').textContent='Sign in';$('ha').innerHTML='';$('nav').innerHTML='';$('app').innerHTML=READY?authHtml():'<div class="note">Loading…</div>';return}
  fixRun();checkDone();if(PG.indexOf(PAGE)<0||(PAGE==='editor'&&!ED))PAGE='recipes';
- $('app').innerHTML=PAGE==='recipes'?recipesHtml():PAGE==='editor'?editorHtml():PAGE==='bakes'?bakesHtml():PAGE==='settings'?setHtml():profHtml();
+ $('app').innerHTML=PAGE==='recipes'?recipesHtml():PAGE==='editor'?editorHtml():PAGE==='bakes'?bakesHtml():PAGE==='settings'?setHtml():PAGE==='tools'?toolsHtml():profHtml();
  $('ptitle').textContent=PAGE==='editor'?(ED.id?'Edit recipe':'New recipe'):inBake()?bakeName(run()):TT[PAGE];$('ptitle').className=inBake()?'long':'';
  $('ha').innerHTML=PAGE==='recipes'?'<button class="hb addc" data-new="1" aria-label="New recipe" title="New recipe">'+ic('addc')+'</button>':PAGE==='editor'?'<button class="hb fill" data-start="1">'+ic('play')+'Start bake</button>':inBake()?'<button class="hb addc" data-bclose="1" aria-label="Close bake" title="Close bake">'+ic('cancel')+'</button>':'';
  $('nav').innerHTML=navHtml();loadPh();barFill();
  var hz=document.querySelector('.hs.cur'),bx=document.querySelector('.hz');if(hz&&bx){var ra=hz.getBoundingClientRect(),rb=bx.getBoundingClientRect();bx.scrollLeft=bx.scrollLeft+(ra.left-rb.left)-(bx.clientWidth-ra.width)/2}}
-function store(t){if(t.dataset.auth)return false;var d=t.dataset,r=run();if(t.id==='sname'){S.sn=t.value;save();return true}if(t.id==='nbake'){var nb=parseInt(t.value,10);if(nb>=1){S.bn=nb-1;save()}return true}if(t.id==='notes')r.notes=t.value;else if(d.a){r.act=r.act||{};if(t.value==='')delete r.act[d.a];else r.act[d.a]=(S.lb&&!isNaN(parseFloat(t.value))?String(wg(parseFloat(t.value))):t.value)}else if(d.f){r.f=r.f||{};r.f[d.f]=(S.tc&&['mt','rt','it'].indexOf(d.f)>=0&&!isNaN(parseFloat(t.value))?String(tf(parseFloat(t.value))):t.value)}else if(d.s){var v=parseFloat(t.value);if(!isNaN(v)&&v>=0)S[d.s]=v}else return false;save();return true}
+function store(t){if(t.dataset.auth||t.dataset.tool)return false;var d=t.dataset,r=run();if(t.id==='sname'){S.sn=t.value;save();return true}if(t.id==='nbake'){var nb=parseInt(t.value,10);if(nb>=1){S.bn=nb-1;save()}return true}if(t.id==='notes')r.notes=t.value;else if(d.a){r.act=r.act||{};if(t.value==='')delete r.act[d.a];else r.act[d.a]=(S.lb&&!isNaN(parseFloat(t.value))?String(wg(parseFloat(t.value))):t.value)}else if(d.f){r.f=r.f||{};r.f[d.f]=(S.tc&&['mt','rt','it'].indexOf(d.f)>=0&&!isNaN(parseFloat(t.value))?String(tf(parseFloat(t.value))):t.value)}else if(d.s){var v=parseFloat(t.value);if(!isNaN(v)&&v>=0)S[d.s]=v}else return false;save();return true}
 document.addEventListener('click',function(e){
  var t=e.target.closest('[data-k],[data-go],[data-fin],[data-rt],[data-del],[data-in],[data-out],[data-imp],[data-rl],[data-rst],[data-pg],[data-ex],[data-menu],[data-th],[data-new],[data-open],[data-start],[data-esave],[data-edel],[data-ecopy],[data-copy],[data-ek],[data-et],[data-bt],[data-stg],[data-tr],[data-phg],[data-snd],[data-over],[data-saveas],[data-incadd],[data-incdel],[data-bopen],[data-bclose],[data-pbo]');if(!t)return;var d=t.dataset;
  var go=function(p){PAGE=p;try{localStorage.setItem('bb-page',p==='editor'?'recipes':p)}catch(e){}closeNav();render();window.scrollTo(0,0)};
@@ -617,6 +669,18 @@ document.addEventListener('change',function(e){var t=e.target;
   setPath(T,p,v);if(PAGE==='editor')EDD=true;else{fixCur(run());save()}render();return}
  if(store(t)){if(t.dataset.a||t.dataset.s||t.id==='sname'||t.id==='nbake')render();return}});
 document.addEventListener('input',function(e){var t=e.target,T=tgt();if(t.id==='hyd'){var h=$('hydv');if(h)h.textContent=t.value+'%'}else if(t.dataset.e&&T&&t.type==='text'){setPath(T,t.dataset.e,t.value);if(PAGE==='editor')EDD=true;else save()}else store(t)});
+(function(){
+document.addEventListener('input',function(e){var t=e.target;if(!t.dataset||!t.dataset.tool)return;TLI[t.id]=t.value;var m=/^t_(lv|bk)_(p|r)$/.exec(t.id);if(m){var el=$('tres-'+m[1]);if(el)el.innerHTML=resHtml(m[1])}});
+document.addEventListener('click',function(e){var rb=e.target.closest('[data-trs]');if(rb){var pr=rb.dataset.trs.split('|');TLI[pr[0]==='p'?'t_lv_g':'t_lv_lg']=pr[1];if(pr[0]==='p'&&TLI.t_lv_lg===undefined){}render();return}
+ var o=e.target.closest('[data-tpo]');if(o){TOP[o.dataset.tpo]=!TOP[o.dataset.tpo];render();return}
+ var b=e.target.closest('[data-tsave]');if(!b)return;var k=b.dataset.tsave,g=function(x){return $('t_'+k+'_'+x)},er=$('terr-'+k),fail=function(t){if(er)er.textContent=t},
+  v=parseFloat(g('lt').value),r=parseFloat(g('lr').value),h=parseFloat(g('lh').value)||0,mi=parseFloat(g('lm').value)||0,tF=tf(v),min=h*60+mi;
+ if(!isFinite(v)){fail('Enter the temperature.');return}if(tF<40||tF>115){fail('That temperature looks off. Check the number and the °F/°C setting.');return}
+ if(!(r>0)||r>600){fail('Enter the rise as a percentage, like 50 for 50%.');return}
+ if(!(min>=15)||min>4320){fail('Enter the total time in hours and minutes (at least 15 minutes).');return}
+ var L=tlog(k);var ne={id:Date.now(),ts:Date.now(),t:Math.round(tF*10)/10,r:Math.round(r*10)/10,m:Math.round(min)};if(k==='lv')ne.g=tgl();L.push(ne);if(L.length>500)L.splice(0,L.length-500);
+ TLI['t_'+k+'_lr']='';TLI['t_'+k+'_lh']='';TLI['t_'+k+'_lm']='';TLI['t_'+k+'_lt']=g('lt').value;TOP[k]=true;save();render()});
+})();
 (function(){var sx=0,sy=0,cx=0,base=0,row=null,drag=false,open=null,sup=false,W=96;
 function setX(r,x,anim){r.classList.toggle('dg',!anim);r.style.transform=x?'translateX('+x+'px)':'';var p=r.parentNode;p.classList.toggle('l',x<0);p.classList.toggle('r',x>0)}
 function closeOpen(ex){if(open&&open!==ex){setX(open,0,true);open=null}}
@@ -625,6 +689,8 @@ function delBakeRow(id,r){if(!confirm('Delete this bake? This cannot be undone.'
  if(FB)FB.delBake(+id);LOG=LOG.filter(function(l){return String(l.id)!==String(id)});delete EXP[id];open=null;save();render()}
 function delRcpRow(id,r){if(!confirm('Delete this recipe? Past bakes keep their own copy of it.')){if(r)setX(r,0,true);open=null;return}
  RCP=RCP.filter(function(x){return String(x.id)!==String(id)});persist();if(FB)FB.delRecipe(id);open=null;render()}
+function delToolRow(id,r){var p=String(id).split(':'),k=p[0],i=p[1];if(!confirm('Delete this result? Your predictions will be recalculated without it.')){if(r)setX(r,0,true);open=null;return}
+ S.tools[k]=tlog(k).filter(function(o){return String(o.id)!==String(i)});open=null;save();render()}
 function startRow(id,r){var rr=RCP.filter(function(x){return String(x.id)===String(id)})[0];if(!rr){if(r)setX(r,0,true);open=null;return}
  if(hasBake()&&!confirm('A bake is already in progress. Replace it with this recipe?')){if(r)setX(r,0,true);open=null;return}
  var R0=normRecipe(cp(rr));if(!String(R0.name).trim())R0.name='Untitled recipe';S.bn=(+S.bn||0)+1;S.run={rcp:R0,st:'plan',cur:'lv',ts:{},bn:S.bn};ED=null;EDD=false;BTAB='plan';setBV(true);open=null;save();
@@ -638,7 +704,7 @@ document.addEventListener('pointermove',function(e){if(!row)return;var dx=e.clie
  var w=row.parentNode.clientWidth;cx=Math.max(-w*0.9,Math.min(isRcp(row)?w*0.9:0,base+dx));setX(row,cx,false)});
 function up(){if(!row)return;var r=row;row=null;if(!drag)return;sup=true;setTimeout(function(){sup=false},400);
  var w=r.parentNode.clientWidth,p=r.parentNode;
- if(cx<-w*0.6){setX(r,-W,true);open=r;var d1=p.querySelector('.swd').dataset,fn=isRcp(r)?delRcpRow:delBakeRow,i1=isRcp(r)?d1.swrdel:d1.swdel;setTimeout(function(){fn(i1,r)},60)}
+ if(cx<-w*0.6){setX(r,-W,true);open=r;var d1=p.querySelector('.swd').dataset,fn=d1.swtdel?delToolRow:isRcp(r)?delRcpRow:delBakeRow,i1=d1.swtdel||(isRcp(r)?d1.swrdel:d1.swdel);setTimeout(function(){fn(i1,r)},60)}
  else if(cx>w*0.6){setX(r,W,true);open=r;var i2=p.querySelector('.sws').dataset.swstart;setTimeout(function(){startRow(i2,r)},60)}
  else if(cx<-W/2){setX(r,-W,true);open=r}
  else if(cx>W/2){setX(r,W,true);open=r}
@@ -647,8 +713,8 @@ document.addEventListener('pointerup',up);document.addEventListener('pointercanc
 document.addEventListener('click',function(e){
  if(sup){e.stopPropagation();e.preventDefault();sup=false;return}
  var r=e.target.closest('.sw>.lrow,.sw>.rr');if(r&&r===open&&!e.target.closest('[data-copy]')){e.stopPropagation();e.preventDefault();closeOpen();return}},true);
-document.addEventListener('click',function(e){var b=e.target.closest('[data-swdel],[data-swrdel],[data-swstart]');if(!b)return;e.stopPropagation();var r=b.parentNode.querySelector('.lrow,.rr'),d=b.dataset;
- if(d.swdel)delBakeRow(d.swdel,r);else if(d.swrdel)delRcpRow(d.swrdel,r);else startRow(d.swstart,r)});
+document.addEventListener('click',function(e){var b=e.target.closest('[data-swdel],[data-swrdel],[data-swtdel],[data-swstart]');if(!b)return;e.stopPropagation();var r=b.parentNode.querySelector('.lrow,.rr'),d=b.dataset;
+ if(d.swdel)delBakeRow(d.swdel,r);else if(d.swrdel)delRcpRow(d.swrdel,r);else if(d.swtdel)delToolRow(d.swtdel,r);else startRow(d.swstart,r)});
 })();
 (function(){function aerr(t,ok){var e=$('aerr');if(e){e.textContent=t||'';e.style.color=ok?'var(--green)':'#c62828'}}
 var AC={'auth/invalid-credential':'Email or password is not correct.','auth/wrong-password':'Email or password is not correct.','auth/user-not-found':'Email or password is not correct.','auth/invalid-email':'That email address does not look right.','auth/email-already-in-use':'An account with that email already exists. Try signing in instead.','auth/weak-password':'Password must be at least 6 characters.','auth/too-many-requests':'Too many attempts. Wait a few minutes and try again.','auth/network-request-failed':'No connection. Check your internet and try again.','auth/operation-not-allowed':'Email sign-in is not turned on in Firebase yet.','auth/missing-password':'Enter your password.'};
