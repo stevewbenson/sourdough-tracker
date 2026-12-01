@@ -73,6 +73,9 @@ details{margin-top:6px;font-size:13px}summary{color:var(--acc);cursor:pointer}
 .alm{position:fixed;inset:0;z-index:1000;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;animation:almp 1s ease-in-out infinite alternate}@keyframes almp{from{filter:brightness(1)}to{filter:brightness(.82)}}.almb{width:100%;max-width:360px}.almi .ic{width:84px;height:84px;color:#fff}.almt{font-size:32px;font-weight:700;margin:12px 0 4px}.almd{font-size:20px;margin-bottom:6px}.almx{opacity:.9;min-height:1.3em;margin-bottom:28px}.alm .btn{background:#fff;color:var(--acc);font-size:20px;padding:16px;margin:0}
 .tres{border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0;text-align:center}.tbig{font-size:34px;font-weight:700;color:var(--acc);line-height:1.1}.tsub{color:var(--mute);margin-top:2px}.trng{margin-top:8px;font-weight:600}.tmt{display:flex;gap:4px;justify-content:center;margin:12px 0 4px}.tmt span{width:34px;height:6px;border-radius:3px;background:var(--line)}.tmt span.on{background:var(--acc)}.tcf{font-size:12px;color:var(--mute)}.tst{color:var(--mute);font-size:14px;text-align:right}.tinp{display:flex;align-items:center;gap:6px;color:var(--mute)}.tinp input{width:68px;text-align:right}.terr{color:#c62828;min-height:1.2em;margin:6px 0 0}
 .lvh{display:flex;align-items:center;gap:14px}.lvb{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;flex:none}.lvb svg{width:30px;height:30px}.lvk{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-weight:700}.lvn{font-size:24px;font-weight:700;line-height:1.15}.lvst{display:flex;gap:6px;margin:14px 0 4px}.lvst span{flex:1;height:6px;border-radius:3px}.lv3{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-bottom:12px}.lvs{display:flex;gap:10px;margin:0 0 12px}.lvs>div{flex:1;border:1px solid var(--line);border-radius:12px;padding:10px 12px}.lvs b{display:block;font-size:20px}.lvs small{color:var(--mute);font-size:12px}.lx .loaf{border:0;padding:0;margin:0}.lx .loaf .h{display:none}.lx .loaf>.note:first-of-type{margin-top:10px}
+.xpb{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:14px 0 4px}.xpb span{display:block;height:100%;border-radius:5px;transition:width .6s ease}.xpt{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-bottom:10px}
+.lvup{background:var(--accbg);border:2px solid var(--acc);border-radius:12px;padding:12px;margin-bottom:14px;text-align:center}
+.bdg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.bd{border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center;font-size:12px;line-height:1.25}.bd b{display:block;font-size:13px;margin-top:6px}.bd small{color:var(--mute)}.bd.off{opacity:.45}.bd .bi{display:inline-flex;width:26px;height:26px;border-radius:50%;border:2px solid var(--div);align-items:center;justify-content:center;color:var(--btnink,#fff)}.bd:not(.off) .bi{background:var(--acc);border-color:var(--acc)}.bd .bi .ic{width:14px;height:14px;color:inherit}
 .tr{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:7px 0;border-bottom:1px solid var(--div)}.tr span:last-child{color:var(--mute);text-align:right}
 .btn .ic{color:inherit}
 @media (max-width:859px){main{margin-left:0}#brand{display:none}#mb{display:flex}#top h1{padding-left:6px}.nbrand{display:flex;align-items:center;gap:10px;margin:calc(-6px - env(safe-area-inset-top,0px)) 0 8px;padding:calc(env(safe-area-inset-top,0px) + 6px + 10px) 18px 12px;background:var(--hdr)}#nav{transform:translateX(-102%);transition:transform .2s;width:min(300px,84vw);top:0;padding-top:calc(env(safe-area-inset-top,0px) + 6px);z-index:40}.dr #nav{transform:none;box-shadow:0 0 28px rgba(0,0,0,.35)}.dr #scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:35}}
@@ -151,7 +154,7 @@ function lastEv(r){var m=0,k,a=r&&r.ts,b=r&&r.at;if(a)for(k in a)if(+a[k]>m)m=+a
 function flush(){clearTimeout(stimer);if(FB&&USER&&SYNCED)FB.pushSet(curSet(),STS)}
 function endRun(){S.run={mt:Date.now()};setBV(false)}
 function $(id){return document.getElementById(id)}
-var OZ=28.3495,VER='2026-11-30 build 56';
+var OZ=28.3495,VER='2026-11-30 build 57';
 function reloadApp(){var p=[];if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(a){return Promise.all(a.map(function(x){return x.unregister()}))}));if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!=='bb-ph'}).map(function(n){return caches.delete(n)}))}));Promise.all(p).catch(function(){}).then(function(){location.reload()})}
 var ICP={flour:'M9 3h6l-1 3c2.5 1.5 4 4 4 7 0 4-2.5 8-6 8s-6-4-6-8c0-3 1.5-5.5 4-7zM9.5 6h5M10 13h4',
 wheat:'M12 22V8M12 8C10.5 6.8 10.5 4.8 12 3c1.5 1.8 1.5 3.8 0 5zM12 12c-2.5 0-4-1.5-4-4 2.5 0 4 1.5 4 4zM12 12c2.5 0 4-1.5 4-4-2.5 0-4 1.5-4 4zM12 17c-2.5 0-4-1.5-4-4 2.5 0 4 1.5 4 4zM12 17c2.5 0 4-1.5 4-4-2.5 0-4 1.5-4 4z',
@@ -354,18 +357,48 @@ var BIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width
 var BL=[{n:'Apprentice',c:'#b0713f',i:BIC+'<path d="M12 22V8"/><path d="M12 8c-1.5-1-1.5-3.5 0-5 1.5 1.5 1.5 4 0 5z"/><path d="M12 13c-2.5 0-4-1.5-4-4 2.5 0 4 1.5 4 4z"/><path d="M12 18c-2.5 0-4-1.5-4-4 2.5 0 4 1.5 4 4z"/><path d="M12 13c2.5 0 4-1.5 4-4-2.5 0-4 1.5-4 4z"/><path d="M12 18c2.5 0 4-1.5 4-4-2.5 0-4 1.5-4 4z"/></svg>'},
 {n:'Intermediate',c:'#4f7ea6',i:BIC+'<path d="M3 15c0-4.5 4-8 9-8s9 3.5 9 8v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 11l2 3"/><path d="M13 10l2 3"/></svg>'},
 {n:'Master',c:'#c9971a',i:BIC+'<path d="M6 14.5a4 4 0 0 1 1.5-7.7 4.5 4.5 0 0 1 9 0A4 4 0 0 1 18 14.5V20H6z"/><path d="M6 17.5h12"/></svg>'}];
-function bakerStats(){var now=Date.now(),D=864e5,first=0,lv=0,rs=0,rn=0;
- LOG.forEach(function(l){var t=+l.ts;if(t&&(!first||t<first))first=t});
- var span=first?Math.max(7,Math.min(28,(now-first)/D)):28,from=now-28*D;
- LOG.forEach(function(l){var t=+l.ts;if(!t||t<from)return;var n=Math.max(1,Math.round(+l.n)||1),r=+l.rating||0;lv+=n;if(r>0){rs+=r*n;rn+=n}});
- return{loaves:lv,perWeek:lv/(span/7),avg:rn?rs/rn:0,rated:rn}}
-function bakerLevel(w,a){return w>=3&&a>=4.8?2:w>=1&&a>=4?1:0}
-function lvlHtml(){var st=bakerStats(),a=Math.round(st.avg*100)/100,w=Math.round(st.perWeek*100)/100,L=bakerLevel(w,a),B=BL[L],f=function(x){return String(Math.round(x*100)/100)},nx='';
- if(!LOG.length)nx='Finish your first bake to start earning levels.';
- else if(L===2)nx='You’re at the top. Keep baking 3+ loaves a week with a 4.8+ average to stay Master.';
- else{var nd=L===0?[1,4,'Intermediate']:[3,4.8,'Master'],p=[];if(w<nd[0])p.push(nd[0]+'+ '+(nd[0]>1?'loaves':'loaf')+' a week (now '+f(w)+')');if(a<nd[1])p.push(nd[1].toFixed(1)+'+ average rating (now '+(st.rated?f(a):'none yet')+')');nx='To reach '+nd[2]+': '+p.join(' and ')+'.'}
- var steps=[0,1,2].map(function(i){return '<span style="background:'+(i<=L?BL[i].c:'var(--line)')+'"></span>'}).join('');
- return '<div class="card"><div class="lvh"><span class="lvb" style="background:'+B.c+'">'+B.i+'</span><div><div class="lvk">Sourdough Level</div><div class="lvn">'+B.n+'</div></div></div><div class="lvst">'+steps+'</div><div class="lv3"><span>Apprentice</span><span>Intermediate</span><span>Master</span></div><div class="lvs"><div><b>'+f(w)+'</b><small>loaves per week</small></div><div><b>'+(st.rated?f(a)+' ★':'—')+'</b><small>average rating</small></div></div><div class="note" style="margin:0">'+nx+'</div><div class="note" style="margin:6px 0 0;font-size:12px">Based on your last 4 weeks of baking. Your level drops if you stop baking or your ratings slip.</div></div>'}
+var XL=[{n:'Starter',x:0,c:'#8a9aab',k:0},{n:'Apprentice',x:200,c:'#b0713f',k:0},{n:'Journeyman',x:600,c:'#4f7ea6',k:1},{n:'Baker',x:1300,c:'#3f8a6a',k:1},{n:'Artisan',x:2400,c:'#8a5fb0',k:2},{n:'Master',x:4000,c:'#c9971a',k:2}],LVN=null;
+function hv(x){return x!==''&&x!=null}
+function rated(l){return l.rd===1||(l.rd==null&&l.rating!=null&&+l.rating!==4)}
+var FST=[['cold',function(l){return +l.fridge>0}],['inc',function(l){return !!(l.rcp&&l.rcp.inc&&l.rcp.inc.length)}],['hyd',function(l){return +l.hyd>=78}],['ww',function(l){return l.rcp?+l.rcp.ww>0:+l.ww>0}],['five',function(l){return +l.rating===5&&rated(l)}]],
+FSL={cold:'First cold proof',inc:'First bake with inclusions',hyd:'First bake at 78%+ hydration',ww:'First whole wheat bake',five:'First 5-star loaf'};
+function wkIdx(t){var d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return Math.round(d.getTime()/6048e5)}
+function strk(set,w){var c=0,sk=0;for(;;){if(set[w]){c++;w--}else if(sk<1&&set[w-1]){sk++;w--}else break}return c}
+function bakerStats(){var L=LOG.filter(function(l){return +l.ts}).sort(function(a,b){return a.ts-b.ts}),days={},fs={},xp=0,wset={},nb=L.length,fl={hy:0,f5:0,ph:0,ww:0,cp:0,inc:0};
+ L.forEach(function(l){var dk=new Date(l.ts).toDateString(),x=100;
+  if(l.photo)x+=20;if(String(l.notes||'').trim())x+=10;if(rated(l))x+=10;if(hv(l.mt)&&hv(l.it)&&+l.mt>0&&+l.it>0)x+=10;
+  if(days[dk])x=Math.round(x*.25);days[dk]=1;
+  FST.forEach(function(f){if(!fs[f[0]]&&f[1](l)){fs[f[0]]=l.ts;x+=50}});
+  xp+=x;wset[wkIdx(l.ts)]=1;
+  if(+l.hyd>=80)fl.hy=1;if(+l.rating===5&&rated(l))fl.f5=1;if(l.photo)fl.ph=1;if(l.rcp?+l.rcp.ww>0:+l.ww>0)fl.ww=1;if(+l.fridge>0)fl.cp++;if(l.rcp&&l.rcp.inc&&l.rcp.inc.length)fl.inc=1});
+ var rl=L.filter(rated).slice(-10),fa=rl.length?rl.reduce(function(a,l){return a+(+l.rating||0)},0)/rl.length:0,
+ tw=wkIdx(Date.now()),cw=wset[tw]?tw:tw-1,cur=wset[cw]?strk(wset,cw):0,best=0;
+ Object.keys(wset).forEach(function(k){best=Math.max(best,strk(wset,+k))});
+ return{xp:xp,n:nb,form:fa,formN:rl.length,streak:cur,best:best,fl:fl,fs:fs}}
+function bakerLevel(st){var i=0;XL.forEach(function(L,k){if(xp0(st)>=L.x)i=k});if(i===5&&!(st.formN>=3&&st.form>=4.5))i=4;return i}
+function xp0(st){return st.xp}
+var BDG=[['b1','First loaf','Finish a bake',function(s){return s.n>=1}],['b10','Regular','10 bakes',function(s){return s.n>=10}],['b25','Dedicated','25 bakes',function(s){return s.n>=25}],['b50','Fifty','50 bakes',function(s){return s.n>=50}],
+['s4','Month strong','4-week streak',function(s){return s.best>=4}],['s12','Season of bread','12-week streak',function(s){return s.best>=12}],
+['hy','Wet dough','Bake at 80%+ hydration',function(s){return !!s.fl.hy}],['f5','Five stars','Rate a loaf 5 stars',function(s){return !!s.fl.f5}],['ph','Crumb shot','Add a crumb photo',function(s){return !!s.fl.ph}],
+['ww','Whole grain','Bake with whole wheat',function(s){return !!s.fl.ww}],['cp','Cold proofer','5 cold-proofed bakes',function(s){return s.fl.cp>=5}],['inc','Mix-ins','Bake with inclusions',function(s){return !!s.fl.inc}]];
+function badgesOf(st){return BDG.filter(function(b){return b[3](st)}).map(function(b){return b[0]})}
+function lvlSnap(){var st=bakerStats();return{lvl:bakerLevel(st),bd:badgesOf(st)}}
+function lvlHtml(){var st=bakerStats(),L=bakerLevel(st),B=XL[L],nx=XL[L+1],ic0=BL[B.k].i,f=function(x){return String(Math.round(x*10)/10)},bd=badgesOf(st),
+ pct=nx?Math.max(0,Math.min(100,(st.xp-B.x)/(nx.x-B.x)*100)):100,note='';
+ if(!st.n)note='Finish your first bake to start earning XP.';
+ else if(L===4&&st.xp>=XL[5].x)note='You have the XP for Master. It also needs a 4.5+ average rating over your last 10 rated bakes (now '+(st.formN?f(st.form):'none yet')+').';
+ else if(nx)note=(nx.x-st.xp)+' XP to '+nx.n+(L===4?', plus a 4.5+ average rating for Master':'')+'.';
+ else note='You have reached the top. Levels never go down, so keep baking.';
+ var up=LVN?'<div class="lvup"><b>'+(LVN.lvl!=null?'Level up! You are now '+XL[LVN.lvl].n+'.':'Nice bake!')+'</b>'+(LVN.bd.length?'<div class="note" style="margin:4px 0 0">New badge'+(LVN.bd.length>1?'s':'')+': '+LVN.bd.map(function(i){return BDG.filter(function(b){return b[0]===i})[0][1]}).join(', ')+'</div>':'')+'<div><button class="btn s" data-lvx="1" style="margin-top:6px">Dismiss</button></div></div>':'',
+ steps=XL.map(function(x,i){return '<span style="background:'+(i<=L?x.c:'var(--line)')+'"></span>'}).join(''),
+ bg=BDG.map(function(b){var on=bd.indexOf(b[0])>=0;return '<div class="bd'+(on?'':' off')+'"><span class="bi">'+(on?CHK:'')+'</span><b>'+b[1]+'</b><small>'+b[2]+'</small></div>'}).join('');
+ return '<div class="card">'+up+'<div class="lvh"><span class="lvb" style="background:'+B.c+'">'+ic0+'</span><div><div class="lvk">Sourdough Level</div><div class="lvn">'+B.n+'</div><div class="note" style="margin:0">'+st.xp+' XP</div></div></div>'
+ +'<div class="xpb"><span style="width:'+pct+'%;background:'+B.c+'"></span></div><div class="xpt"><span>'+B.n+(nx?' · '+B.x+' XP':'')+'</span><span>'+(nx?nx.n+' · '+nx.x+' XP':'Top level')+'</span></div>'
+ +'<div class="lvst" style="margin-top:0">'+steps+'</div>'
+ +'<div class="lvs" style="margin-top:12px"><div><b>'+(st.formN?f(st.form)+' ★':'—')+'</b><small>form (last 10 rated)</small></div><div><b>'+st.streak+'</b><small>week streak</small></div><div><b>'+st.n+'</b><small>bakes</small></div></div>'
+ +'<div class="note" style="margin:0">'+note+'</div>'
+ +'<details><summary>Badges ('+bd.length+'/'+BDG.length+')</summary><div class="bdg">'+bg+'</div></details>'
+ +'<details><summary>How XP works</summary><div class="note">Each finished bake earns 100 XP. Add 20 for a crumb photo, 10 for notes, 10 for a rating you chose, and 10 for logging both dough and internal temperature. Extra bakes on the same day count 25%. The first time you try cold proofing, inclusions, 78%+ hydration, whole wheat, or earn a 5-star loaf, you get a 50 XP bonus. Levels never go down. Form is your average rating over the last 10 rated bakes; the streak counts weeks in a row with a bake, and one missed week is forgiven.</div></details></div>'}
 var TK={lv:{a0:Math.log(Math.LN2/8),rise:100},bk:{a0:Math.log(Math.log(1.5)/5.5),rise:50}},TB=0.045,TLI={},TOP={lv:false,bk:false};
 function tlog(k){var t=S.tools;if(!t||typeof t!=='object')t=S.tools={lv:[],bk:[]};if(!Array.isArray(t[k]))t[k]=[];return t[k]}
 var TRAT=['1:1:1','1:2:2','1:4:4'];
@@ -668,7 +701,7 @@ function prevStep(){var r=run(),ids=curIds(),i=ids.indexOf(r.cur),t=r.ts=r.ts||{
  if(r.tp||a[r.cur]||t[r.cur]){if(!confirm('Undo this step? Its log entry is cleared.'))return;delete a[r.cur];delete t[r.cur];if(r.er)delete r.er[r.cur];arrive(r);return}
  if(i<=0)return;var p=ids[i-1];if(!confirm('Go back to the previous step? Its log entry is cleared.'))return;delete t[p];delete a[p];if(r.er)delete r.er[p];r.cur=p;SUB=null;syncSt(r);arrive(r)}
 function finish(){var r=run(),R=cp(r.rcp),a=r.act||{},f=r.f||{},t=r.ts||{},A=atm(r),c=compute(R),N=function(x){var v=parseFloat(x);return isNaN(v)?'':v},u=function(k,rec){var v=parseFloat(a[k]);return isNaN(v)?rec:v};
- var rec={bf:c.bf,ww:c.ww,w:c.w,lv:c.L,sa:c.sl},e={id:Date.now(),ts:A.mx||A.au||A.lv||Date.now(),hyd:R.hyd,n:R.batch,auto:R.au.on?R.au.min:0,fridge:R.cp.on?R.cp.h:0,bf:u('bf',rec.bf),ww:u('ww',rec.ww),w:u('w',rec.w),lv:u('lv',rec.lv),sa:u('sa',rec.sa),rec:rec,mt:N(f.mt),rm:N(f.rt),rise:N(f.rise),it:N(f.it),pre:R.pre.t,cov:R.cov.t,unc:R.unc.t,cm:R.cov.m,um:R.unc.m,steps:A,done:t,rating:r.rating||4,photo:r.ph||'',notes:(r.notes||'').trim(),rid:R.id||'',rn:R.name||'',bn:r.bn||0,rcp:R,er:r.er||{},tv:(r.at&&r.at.tk)?3:2};
+ var rec={bf:c.bf,ww:c.ww,w:c.w,lv:c.L,sa:c.sl},e={id:Date.now(),ts:A.mx||A.au||A.lv||Date.now(),hyd:R.hyd,n:R.batch,auto:R.au.on?R.au.min:0,fridge:R.cp.on?R.cp.h:0,bf:u('bf',rec.bf),ww:u('ww',rec.ww),w:u('w',rec.w),lv:u('lv',rec.lv),sa:u('sa',rec.sa),rec:rec,mt:N(f.mt),rm:N(f.rt),rise:N(f.rise),it:N(f.it),pre:R.pre.t,cov:R.cov.t,unc:R.unc.t,cm:R.cov.m,um:R.unc.m,steps:A,done:t,rating:r.rating||4,rd:r.rating?1:0,photo:r.ph||'',notes:(r.notes||'').trim(),rid:R.id||'',rn:R.name||'',bn:r.bn||0,rcp:R,er:r.er||{},tv:(r.at&&r.at.tk)?3:2};
  LOG.unshift(e);LOG.sort(function(a,b){return b.ts-a.ts});endRun()}
 function body(id,r,R,c,am){var f=r.f||{},fi=function(k,lb){return '<div class="lbl">'+(k==='rise'?'':ic('therm'))+lb+'</div><input type="number" inputmode="decimal" step="any" data-f="'+k+'" value="'+esc(f[k]!=null&&f[k]!==''&&(k==='mt'||k==='rt'||k==='it')?tv(parseFloat(f[k])):f[k]!=null?f[k]:'')+'">'},
  T=stepTimer(id,R,r),nt='',LP=levainPlan(R,c),fm=/^f(\d)$/.exec(id),cm=/^c(\d)$/.exec(id);
@@ -702,7 +735,7 @@ function render(){document.body.classList.toggle('out',!USER);
  var hz=document.querySelector('.hs.cur'),bx=document.querySelector('.hz');if(hz&&bx){var ra=hz.getBoundingClientRect(),rb=bx.getBoundingClientRect();bx.scrollLeft=bx.scrollLeft+(ra.left-rb.left)-(bx.clientWidth-ra.width)/2}}
 function store(t){if(t.dataset.auth||t.dataset.tool)return false;var d=t.dataset,r=run();if(t.id==='sname'){S.sn=t.value;save();return true}if(t.id==='nbake'){var nb=parseInt(t.value,10);if(nb>=1){S.bn=nb-1;save()}return true}if(t.id==='notes')r.notes=t.value;else if(d.a){r.act=r.act||{};if(t.value==='')delete r.act[d.a];else r.act[d.a]=(S.lb&&!isNaN(parseFloat(t.value))?String(wg(parseFloat(t.value))):t.value)}else if(d.f){r.f=r.f||{};r.f[d.f]=(S.tc&&['mt','rt','it'].indexOf(d.f)>=0&&!isNaN(parseFloat(t.value))?String(tf(parseFloat(t.value))):t.value)}else if(d.s){var v=parseFloat(t.value);if(!isNaN(v)&&v>=0)S[d.s]=v}else return false;save();return true}
 document.addEventListener('click',function(e){
- var t=e.target.closest('[data-k],[data-go],[data-fin],[data-rt],[data-del],[data-in],[data-out],[data-imp],[data-rl],[data-rst],[data-pg],[data-ex],[data-menu],[data-th],[data-new],[data-open],[data-start],[data-esave],[data-edel],[data-ecopy],[data-copy],[data-ek],[data-et],[data-bt],[data-sub],[data-stg],[data-tr],[data-phg],[data-snd],[data-over],[data-saveas],[data-incadd],[data-incdel],[data-bopen],[data-bclose],[data-pbo]');if(!t)return;var d=t.dataset;
+ var t=e.target.closest('[data-k],[data-go],[data-fin],[data-rt],[data-del],[data-in],[data-out],[data-imp],[data-rl],[data-rst],[data-pg],[data-ex],[data-menu],[data-th],[data-new],[data-open],[data-start],[data-esave],[data-edel],[data-ecopy],[data-copy],[data-ek],[data-et],[data-bt],[data-sub],[data-lvx],[data-stg],[data-tr],[data-phg],[data-snd],[data-over],[data-saveas],[data-incadd],[data-incdel],[data-bopen],[data-bclose],[data-pbo]');if(!t)return;var d=t.dataset;
  var go=function(p){PAGE=p;try{localStorage.setItem('bb-page',p==='editor'?'recipes':p)}catch(e){}closeNav();render();window.scrollTo(0,0)};
  if(d.pg){if(PAGE==='editor'&&d.pg!=='editor'){if(EDD&&!confirm('Discard unsaved changes to this recipe?'))return;ED=null;EDD=false}if(d.pg==='bakes')setBV(false);go(d.pg);return}
  if(d.bopen){if(hasBake()){setBV(true);BTAB=null;render();window.scrollTo(0,0);tick()}return}
@@ -746,7 +779,8 @@ document.addEventListener('click',function(e){
  if(d.k){S[d.k]=+d.v}
  else if(d.go){var rg=run();if(rg.cur!==d.go){rg.cur=d.go;syncSt(rg);arrive(rg)}}
  else if(d.rt){run().rating=+d.rt}
- else if(d.fin){finish();FB.pushBake(LOG[0]);BTAB=null;setBV(false)}
+ else if(d.fin){var sn0=lvlSnap();finish();FB.pushBake(LOG[0]);BTAB=null;setBV(false);var sn1=lvlSnap(),nb=sn1.bd.filter(function(i){return sn0.bd.indexOf(i)<0});LVN=(sn1.lvl>sn0.lvl||nb.length)?{lvl:sn1.lvl>sn0.lvl?sn1.lvl:null,bd:nb}:null}
+ else if(d.lvx){LVN=null}
  else if(d.rst){if(!confirm('Discard this bake in progress?'))return;endRun();BTAB=null}
  else if(d.del){FB.delBake(+d.del);LOG=LOG.filter(function(l){return String(l.id)!==d.del})}
  else if(d.in){if(!FB){msg('Firebase is not loaded yet.');return}FB.signIn().catch(function(e){msg('Sign-in problem: '+e.message)});return}
