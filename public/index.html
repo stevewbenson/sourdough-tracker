@@ -56,7 +56,7 @@ input,select,textarea{font:inherit;color:var(--ink);background:var(--card);borde
 .bar{display:flex;gap:8px;margin-top:12px}.bar .btn{margin:0}.bar .btn.g{background:var(--mute);width:96px;flex:none}
 details{margin-top:6px;font-size:13px}summary{color:var(--acc);cursor:pointer}
 .who{display:flex;align-items:center;gap:12px;margin-bottom:4px}.av{position:relative;width:46px;height:46px;border-radius:50%;background:var(--accbg);color:var(--acc);font-weight:700;font-size:20px;display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden}.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#top{position:fixed;top:0;left:0;right:0;z-index:30;height:calc(var(--hh) + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);background:var(--hdr);color:#fff;display:flex;align-items:center;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+#top,#nav{-webkit-transform:translateZ(0);-webkit-backface-visibility:hidden}#top{position:fixed;top:0;left:0;right:0;z-index:30;height:calc(var(--hh) + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);background:var(--hdr);color:#fff;display:flex;align-items:center;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 #brand{width:var(--sw);flex:none;display:flex;align-items:center;gap:10px;padding:0 16px;font-weight:700;font-size:19px;white-space:nowrap}#brand img,.nbrand img{height:30px;width:auto}#brand span,.nbrand span{font-family:var(--brand);font-weight:400;font-size:24px;line-height:1.25;letter-spacing:.02em;color:#fff;text-shadow:none}
 #top h1{margin:0;font-size:20px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 16px}
 #mb{display:none;width:44px;height:44px;margin-left:6px;border:0;background:none;color:#fff;align-items:center;justify-content:center;cursor:pointer}#mb .ic{color:#fff;width:26px;height:26px}
@@ -78,6 +78,7 @@ details{margin-top:6px;font-size:13px}summary{color:var(--acc);cursor:pointer}
 .lrn{display:flex;align-items:baseline;gap:10px;background:var(--accbg);border-radius:12px;padding:10px 12px;margin:8px 0}.lrn b{font-size:24px;color:var(--acc);white-space:nowrap}.lrn span{font-size:13px;color:var(--mute)}
 .btn.dng{background:#b3261e;border-color:#b3261e;color:#fff}.tdl{margin-left:auto;background:none;border:1px solid var(--div);border-radius:8px;color:#b3261e;font:inherit;font-size:12px;padding:4px 8px;cursor:pointer;flex:none}
 .nsb{padding:4px 2px 12px}.nsb .row{flex-wrap:wrap;gap:8px}.nsb .chip{flex:0 0 auto;white-space:nowrap}.nsb input[type=datetime-local],.nsb input[type=number],.nsb textarea{width:100%;box-sizing:border-box}.nsok{color:var(--acc)}.nsok .ic{width:14px;height:14px;vertical-align:-2px;color:var(--acc)}.nst{font-size:11px;font-weight:700;color:var(--acc);border:1px solid var(--acc);border-radius:8px;padding:1px 6px;margin-left:4px}
+.chgb{background:var(--accbg);border:2px solid var(--acc);border-radius:14px;padding:16px;margin:0 0 16px}.chgb ul{margin:10px 0 0;padding-left:20px}.chgb li{margin:7px 0;line-height:1.35}
 .chgo{position:fixed;inset:0;z-index:1100;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:20px}.chgc{background:var(--card);color:var(--ink,inherit);border-radius:16px;padding:20px;max-width:420px;width:100%;max-height:82vh;overflow-y:auto;box-shadow:0 10px 40px rgba(0,0,0,.35)}.chgc ul{margin:10px 0 0;padding-left:20px}.chgc li{margin:7px 0;line-height:1.35}
 .lvup{background:var(--accbg);border:2px solid var(--acc);border-radius:12px;padding:12px;margin-bottom:14px;text-align:center}
 .bdg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.bd{border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center;font-size:12px;line-height:1.25}.bd b{display:block;font-size:13px;margin-top:6px}.bd small{color:var(--mute)}.bd.off{opacity:.45}.bd .bi{display:inline-flex;width:26px;height:26px;border-radius:50%;border:2px solid var(--div);align-items:center;justify-content:center;color:var(--btnink,#fff)}.bd:not(.off) .bi{background:var(--acc);border-color:var(--acc)}.bd .bi .ic{width:14px;height:14px;color:inherit}
@@ -151,7 +152,8 @@ try{var st=localStorage.getItem('bakeboard-set');if(st){var o=JSON.parse(st);for
 var DEL=[],STS=0,CFG={};
 var RCP=[];try{RCP=JSON.parse(localStorage.getItem('bb-recipes')||'[]')||[]}catch(e){}
 try{DEL=JSON.parse(localStorage.getItem('bb-del')||'[]');STS=+localStorage.getItem('bb-sts')||0;CFG=JSON.parse(localStorage.getItem('bb-gh')||'{}')}catch(e){}
-function curSet(){var c={};for(var k in S)if(k!=='ticks'&&k!=='notes')c[k]=S[k];return c}
+function curSet(){var c={};for(var k in S)if(k!=='ticks'&&k!=='notes')c[k]=S[k];c.av=VER;return c}
+function bnum(v){var m=/build (\d+)/.exec(String(v||''));return m?+m[1]:0}
 function persist(){try{localStorage.setItem('bb-sts',STS);localStorage.setItem('bb-del',JSON.stringify(DEL));localStorage.setItem('bakeboard-log',JSON.stringify(LOG));localStorage.setItem('bakeboard-set',JSON.stringify(curSet()));localStorage.setItem('bb-recipes',JSON.stringify(RCP))}catch(e){}}
 function save(){STS=Date.now();if(S.run&&S.run.rcp)S.run.mt=STS;persist();sched()}
 var SYNCED=false,SUID=null;
@@ -159,7 +161,7 @@ function lastEv(r){var m=0,k,a=r&&r.ts,b=r&&r.at;if(a)for(k in a)if(+a[k]>m)m=+a
 function flush(){clearTimeout(stimer);if(FB&&USER&&SYNCED)FB.pushSet(curSet(),STS)}
 function endRun(){S.run={mt:Date.now()};setBV(false)}
 function $(id){return document.getElementById(id)}
-var OZ=28.3495,VER='2026-12-01 build 60';
+var OZ=28.3495,VER='2026-12-01 build 61';
 function reloadApp(){var p=[];if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(a){return Promise.all(a.map(function(x){return x.unregister()}))}));if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!=='bb-ph'}).map(function(n){return caches.delete(n)}))}));Promise.all(p).catch(function(){}).then(function(){location.reload()})}
 var ICP={flour:'M9 3h6l-1 3c2.5 1.5 4 4 4 7 0 4-2.5 8-6 8s-6-4-6-8c0-3 1.5-5.5 4-7zM9.5 6h5M10 13h4',
 wheat:'M12 22V8M12 8C10.5 6.8 10.5 4.8 12 3c1.5 1.8 1.5 3.8 0 5zM12 12c-2.5 0-4-1.5-4-4 2.5 0 4 1.5 4 4zM12 12c2.5 0 4-1.5 4-4-2.5 0-4 1.5-4 4zM12 17c-2.5 0-4-1.5-4-4 2.5 0 4 1.5 4 4zM12 17c2.5 0 4-1.5 4-4-2.5 0-4 1.5-4 4z',
@@ -364,13 +366,12 @@ var BIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width
 var BL=[{n:'Apprentice',c:'#b0713f',i:BIC+'<path d="M12 22V8"/><path d="M12 8c-1.5-1-1.5-3.5 0-5 1.5 1.5 1.5 4 0 5z"/><path d="M12 13c-2.5 0-4-1.5-4-4 2.5 0 4 1.5 4 4z"/><path d="M12 18c-2.5 0-4-1.5-4-4 2.5 0 4 1.5 4 4z"/><path d="M12 13c2.5 0 4-1.5 4-4-2.5 0-4 1.5-4 4z"/><path d="M12 18c2.5 0 4-1.5 4-4-2.5 0-4 1.5-4 4z"/></svg>'},
 {n:'Intermediate',c:'#4f7ea6',i:BIC+'<path d="M3 15c0-4.5 4-8 9-8s9 3.5 9 8v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 11l2 3"/><path d="M13 10l2 3"/></svg>'},
 {n:'Master',c:'#c9971a',i:BIC+'<path d="M6 14.5a4 4 0 0 1 1.5-7.7 4.5 4.5 0 0 1 9 0A4 4 0 0 1 18 14.5V20H6z"/><path d="M6 17.5h12"/></svg>'}];
-function kick(){try{var m=document.querySelector('main'),a=document.getElementById('app');if(m){m.style.webkitTransform='translateZ(0)';void m.offsetHeight;m.style.webkitTransform=''}if(a){a.style.opacity='.999';void a.offsetHeight;a.style.opacity=''}}catch(e){}}
-var _rd=render;render=function(){var r=_rd.apply(this,arguments);requestAnimationFrame(kick);setTimeout(kick,300);return r};
-var CHG=['Fixed: on iPad, recipes could stay blank after refreshing until you scrolled.','The levain peak and bulk fermentation predictors now learn automatically from your bakes. Nothing to type on the Tools page.','At the Mix step, enter your levain rise (%). At the end of bulk, enter the dough rise (%). The tracker saves time, rise and temperature for you.','Recipes use your learned Time to Peak and bulk time by default. Type a value to override it, or tap Use learned value to go back.','Tools page: see every captured result, delete single results, or reset all predictor data (with an Are you sure? warning).','New tool at the top of Tools: Create a New Sourdough Starter, a 10-day guided log with feeding steps, daily fields and a ready-to-bake check.'],CHGSHOWN=false;
+function repaint(){try{var y=window.pageYOffset,b=document.body;b.style.display='none';void b.offsetHeight;b.style.display='';window.scrollTo(0,y)}catch(e){}}
+var CHG=['Fixed: the timer no longer pauses when you play a video or other audio. It keeps running, and the notification-area timer steps aside until the next timer.','Reworked how this What\u2019s new notice and the delete and reset warnings are shown, to avoid the blank header and missing recipes some iPads showed after Refresh.','If another device used a newer version, you now get a note to tap Refresh in Settings.'],CHGSHOWN=false;
 function chgSeen(v){try{if(v){localStorage.setItem('sd_chg_seen',v);return v}return localStorage.getItem('sd_chg_seen')}catch(e){return v?v:CHGSHOWN?VER:null}}
-function showChg(){if(CHGSHOWN||chgSeen()===VER||document.getElementById('chgo'))return;CHGSHOWN=true;
- var o=document.createElement('div');o.id='chgo';o.className='chgo';o.innerHTML='<div class="chgc" role="dialog" aria-modal="true" aria-label="What\u2019s new"><div class="lvk">What\u2019s new</div><h2 style="margin:2px 0 4px">Version '+esc(VER)+'</h2><ul>'+CHG.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul><button class="pill" id="chgx" style="width:100%;margin:14px 0 0">Got it</button></div>';
- document.body.appendChild(o);document.getElementById('chgx').onclick=function(){chgSeen(VER);o.remove();requestAnimationFrame(kick);setTimeout(kick,300)}}
+function showChg(){if(CHGSHOWN||chgSeen()===VER||document.getElementById('chgo'))return;var host=document.querySelector('.pg');if(!host)return;CHGSHOWN=true;
+ var o=document.createElement('div');o.id='chgo';o.className='chgb';o.innerHTML='<div class="lvk">What\u2019s new</div><h2 style="margin:2px 0 4px">Version '+esc(VER)+'</h2><ul>'+CHG.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul><button class="pill" id="chgx" style="width:100%;margin:14px 0 0">Got it</button>';
+ host.insertBefore(o,host.firstChild);document.getElementById('chgx').onclick=function(){chgSeen(VER);o.remove()}}
 var XI=[BIC+'<path d="M12 21v-9"/><path d="M12 12c0-3.5-2.5-5.5-6-5.5 0 3.5 2.5 5.5 6 5.5z"/><path d="M12 14c0-3 2-5 5.5-5 0 3-2 5-5.5 5z"/></svg>',
 BL[0].i,
 BIC+'<path d="M8 3h8"/><path d="M9 3v3M15 3v3"/><path d="M7 6h10a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><path d="M5 12h14"/><circle cx="10" cy="16" r=".8"/><circle cx="14" cy="17.5" r=".8"/></svg>',
@@ -489,7 +490,7 @@ function captureTools(r,R,dry){var f=r.f||{},at=r.at||{},ts=r.ts||{},er=r.er||{}
  if(!dry){['lv','bk'].forEach(function(k){if(out[k]&&!dup(k)){var L=tlog(k);L.push(out[k]);if(L.length>500)L.splice(0,L.length-500)}})}
  return out}
 function capNote(r,R){var o=captureTools(r,R,true),row=function(lb,k){return '<div class="note" style="margin:2px 0">'+(o[k]?'✓ '+lb+' result will be saved to your predictor.':lb+': '+esc(o.why[k]))+'</div>'};return '<div class="lbl">'+ic('bubble')+'Predictor data</div>'+row('Levain','lv')+row('Bulk','bk')}
-function askConfirm(ti,tx,ok,cb){if(document.getElementById('cfo'))return;var o=document.createElement('div');o.id='cfo';o.className='chgo';o.innerHTML='<div class="chgc" role="alertdialog" aria-modal="true"><h2 style="margin:0 0 8px">'+esc(ti)+'</h2><p style="margin:0 0 16px">'+esc(tx)+'</p><div style="display:flex;gap:10px"><button class="btn s" id="cfn" style="flex:1">Cancel</button><button class="btn dng" id="cfy" style="flex:1">'+esc(ok)+'</button></div></div>';document.body.appendChild(o);document.getElementById('cfn').onclick=function(){o.remove();requestAnimationFrame(kick)};document.getElementById('cfy').onclick=function(){o.remove();cb();requestAnimationFrame(kick)}}
+function askConfirm(ti,tx,ok,cb){if(confirm(ti+'\n\n'+tx))cb()}
 function toolCard(k){var lv=k==='lv',L=tsorted(k),pid='t_'+k+'_p',inp=function(id,def,step,ph){return '<input class="sin" data-tool="1" id="'+id+'" type="number" inputmode="decimal" step="'+step+'" value="'+esc(String(tval(id,def)))+'"'+(ph?' placeholder="'+ph+'"':'')+'>'},
  R0={lv:{ratio:tgp(),peak:''},bulk:{h:'',rise:''}},LP=lv?learnedPeak({lv:{ratio:tgp()}}):learnedBulk({bulk:{rise:''}}),
  h='<div class="card sgrp"><h2>'+ic(lv?'jar':'bubble')+(lv?'Levain peak predictor':'Bulk fermentation predictor')+'</h2>'
@@ -673,7 +674,7 @@ function busy(){var a=document.activeElement;return a&&(a.tagName==='INPUT'||a.t
 function msg(t){var e=$('sync');if(e)e.textContent=t}
 var USER=null,FB=null,READY=false;
 function sched(){clearTimeout(stimer);if(FB&&USER&&SYNCED)stimer=setTimeout(function(){FB.pushSet(curSet(),STS)},1500)}
-window.onUser=function(u,fb){FB=fb;READY=true;if(u)setTimeout(showChg,700);var nid=u?u.uid:null;if(nid!==SUID){SUID=nid;SYNCED=false;clearTimeout(stimer)}
+window.onUser=function(u,fb){FB=fb;READY=true;if(u){setTimeout(showChg,700);setTimeout(repaint,350);setTimeout(repaint,1400)}var nid=u?u.uid:null;if(nid!==SUID){SUID=nid;SYNCED=false;clearTimeout(stimer)}
  if(u){var old=null;try{old=localStorage.getItem('bb-uid')}catch(e){}
   try{localStorage.setItem('bb-uid',u.uid)}catch(e){}
   if(old&&old!==u.uid){try{['bakeboard-log','bakeboard-set','bb-sts','bb-del','bb-recipes'].forEach(function(k){localStorage.removeItem(k)})}catch(e){}location.reload();return}}
@@ -682,6 +683,7 @@ window.onUser=function(u,fb){FB=fb;READY=true;if(u)setTimeout(showChg,700);var n
 window.onRemoteSet=function(set,sts,cached){
  if(!cached)SYNCED=true;
  var all=!!(set&&sts>STS),did=false;
+ if(set&&bnum(set.av)>bnum(VER))msg('Another device is on a newer version. Open Settings and tap Refresh to update this one.');
  if(set){var lr=S.run,rr=set.run,same=!!(lr&&rr&&lr.rcp&&rr.rcp&&lr.bn&&lr.bn===rr.bn),le=lastEv(lr),re=lastEv(rr),rAhead=same&&re>le,lAhead=same&&le>re,lmt=(lr&&lr.mt)||0,rmt=(rr&&rr.mt)||0;
   if(all){var keep=!!(lr&&lr.rcp)&&(lAhead||(!rAhead&&lmt>rmt));for(var k in set)S[k]=set[k];if(keep){S.run=lr;S.bn=Math.max(+S.bn||0,+lr.bn||0)}STS=sts;persist();did=true;if(keep)sched()}
   else if(rAhead){S.run=rr;S.bn=Math.max(+S.bn||0,+rr.bn||0);persist();did=true}}
@@ -752,7 +754,7 @@ var AUD=null,KAU='',ALU='',ALM=null,KT=null,KA={on:false,sig:'',pos:0,t:'',q:-1,
 function wavUrl(fn,sec,rate){var n=Math.round(sec*rate),b=new ArrayBuffer(44+n*2),v=new DataView(b),w=function(o,t){for(var i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
  for(var i=0;i<n;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,fn(i/rate)))*32767,true);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
-function audEl(){if(!AUD){AUD=new Audio();AUD.loop=true;AUD.setAttribute('playsinline','');KAU=wavUrl(function(t){return .006*Math.sin(2*Math.PI*30*t)},30,4000);
+function audEl(){if(!AUD){AUD=new Audio();AUD.loop=true;AUD.setAttribute('playsinline','');AUD.addEventListener('pause',function(){if(KA.on&&!ALM){KA.yield=1;msClear()}});KAU=wavUrl(function(t){return .006*Math.sin(2*Math.PI*30*t)},30,4000);
  ALU=wavUrl(function(t){var p=t%1.5,k=Math.floor(p/.2),q=p-k*.2;if(k>3||q>.12)return 0;var e=Math.min(1,q/.008,(.12-q)/.015),f=1046;return .9*e*(Math.sin(2*Math.PI*f*t)+.35*Math.sin(4*Math.PI*f*t))/1.35},1.5,11025)}return AUD}
 function audPlay(key){var a=audEl();if(a.dataset.u!==key){a.dataset.u=key;a.src=key==='al'?ALU:KAU}a.volume=1;try{var p=a.play();if(p&&p.then)p.then(function(){KA.err=''},function(e){KA.err=(e&&e.name)||'error'})}catch(e){KA.err='error'}}
 var ISAND=/Android/i.test(navigator.userAgent||''),ART='',MSP='';
@@ -762,7 +764,7 @@ function msPos(tot,elapsed){try{navigator.mediaSession.setPositionState({duratio
 function msClear(){try{if('mediaSession' in navigator){navigator.mediaSession.metadata=null;navigator.mediaSession.playbackState='none';MSP='none'}}catch(e){}}
 function tmPause(){var r=S.run,t=r&&r.tm;if(t&&!t.paused&&!t.idle){t.rem=Math.max(0,t.end-Date.now());t.paused=true;save();render()}}
 function msInit(){if(msInit.d||!('mediaSession' in navigator))return;msInit.d=1;var h=function(n,f){try{navigator.mediaSession.setActionHandler(n,f)}catch(e){}};
- h('pause',function(){if(ALM)dismissAlarm();else tmPause()});h('stop',function(){if(ALM)dismissAlarm()});h('play',function(){})}
+ h('pause',function(){if(ALM)dismissAlarm();else{KA.yield=1;msClear()}});h('stop',function(){if(ALM)dismissAlarm()});h('play',function(){})}
 function alarmUI(){var el=$('alarm');if(!ALM){if(el)el.remove();return}
  if(!el){el=document.createElement('div');el.id='alarm';el.className='alm';el.setAttribute('role','alertdialog');document.body.appendChild(el)}
  el.innerHTML='<div class="almb"><span class="almi">'+ic('clock')+'</span><div class="almt">Time’s up</div><div class="almd">'+esc(ALM.label)+'</div><div class="almx">'+(ALM.late>90?'Finished at '+tm(ALM.end)+' ('+Math.max(1,Math.round(ALM.late/60))+' min ago)':'')+'</div><button class="btn" data-aldis="1">Dismiss</button></div>'}
@@ -776,8 +778,8 @@ function dismissAlarm(){if(ALM&&ALM.vi)clearInterval(ALM.vi);try{navigator.vibra
  try{navigator.serviceWorker&&navigator.serviceWorker.ready.then(function(reg){reg.getNotifications({tag:'sd-timer'}).then(function(l){l.forEach(function(n){n.close()})})}).catch(function(){})}catch(e){}}
 function ntfSync(){if(ALM)return;var r=S.run,t=r&&r.tm;if(!(t&&!t.paused&&!t.idle&&t.end>Date.now())){t=KT&&KT.end>Date.now()?KT:null}
  var on=S.kt!==0&&USER&&t&&!t.paused&&!t.idle&&t.end>Date.now();
- if(!on){if(KA.on){KA.on=false;KA.sig='';KA.t='';KA.q=-1;if(AUD)AUD.pause();msClear()}return}
- artLoad();msInit();var a=audEl();if(a.paused||a.dataset.u!=='ka')audPlay('ka');
+ if(!on){KA.yield=0;if(KA.on){KA.on=false;KA.sig='';KA.t='';KA.q=-1;if(AUD)AUD.pause();msClear()}return}
+ artLoad();msInit();var a=audEl(),b0=t.end+'|'+t.label+'|'+t.m;if(b0!==KA.sig)KA.yield=0;if(KA.yield){KA.on=true;return}if(a.paused||a.dataset.u!=='ka')audPlay('ka');
  var now=Date.now(),left=Math.max(0,(t.end-now)/1000),tot=t.m*60,base=t.end+'|'+t.label+'|'+t.m,fresh=!KA.on||base!==KA.sig,txt,upd,mins=Math.ceil(left/60);
  if(ISAND&&S.kq){txt=left<60?'Under 1 min left':mins>=60?Math.floor(mins/60)+' h '+(mins%60)+' min left':mins+' min left';upd=fresh||txt!==KA.t}
  else if(ISAND){var q=left>120?Math.floor(left/5):Math.floor(left);txt=fmtT(Math.round(left))+' left';upd=fresh||q!==KA.q;KA.q=q}
@@ -785,7 +787,7 @@ function ntfSync(){if(ALM)return;var r=S.run,t=r&&r.tm;if(!(t&&!t.paused&&!t.idl
  if(upd){KA.t=txt;msSet((t.label||'Timer')+' · '+txt,'Ends '+tm(t.end),t===KT?'Sourdough test':'Bake #'+(r.bn||'')+' · '+((r.rcp&&r.rcp.name)||'Sourdough'))}
  if(!ISAND||fresh||now-KA.pos>60000){KA.pos=now;msPos(tot,tot-left)}
  KA.on=true;KA.sig=base}
-function ntfStatus(){if(!('mediaSession' in navigator))return 'Not supported by this browser.';if(S.kt===0)return 'Off.';if(KA.err==='NotAllowedError')return 'Waiting. The browser blocks sound until you tap the screen.';if(KA.err)return 'Problem starting the track ('+KA.err+').';if(KA.on&&AUD&&!AUD.paused)return 'Active now.';return 'Ready. Starts when a timer is running.'}
+function ntfStatus(){if(!('mediaSession' in navigator))return 'Not supported by this browser.';if(S.kt===0)return 'Off.';if(KA.err==='NotAllowedError')return 'Waiting. The browser blocks sound until you tap the screen.';if(KA.err)return 'Problem starting the track ('+KA.err+').';if(KA.yield)return 'Paused because another app is playing audio. The timer keeps running.';if(KA.on&&AUD&&!AUD.paused)return 'Active now.';return 'Ready. Starts when a timer is running.'}
 function tick(){if(PRD&&!busy()){PRD=false;render()}var t=run().tm,el=$('tdisp');
  var bf=document.querySelector('.trf[data-live]');if(bf){var bp=stepPct(run());bf.style.width=bp+'%';bf.dataset.w=bp;LB.w=bp}
  if(el){var i=tmInfo(t);el.textContent=i.txt;el.parentNode.classList.toggle('due',i.due);var lb=$('tlbl');if(lb)lb.textContent=i.lb}
@@ -850,7 +852,7 @@ function render(){document.body.classList.toggle('out',!USER);
 function store(t){if(t.dataset.auth||t.dataset.tool)return false;var d=t.dataset,r=run();if(t.id==='sname'){S.sn=t.value;save();return true}if(t.id==='nbake'){var nb=parseInt(t.value,10);if(nb>=1){S.bn=nb-1;save()}return true}if(t.id==='notes')r.notes=t.value;else if(d.a){r.act=r.act||{};if(t.value==='')delete r.act[d.a];else r.act[d.a]=(S.lb&&!isNaN(parseFloat(t.value))?String(wg(parseFloat(t.value))):t.value)}else if(d.f){r.f=r.f||{};r.f[d.f]=(S.tc&&['mt','rt','it'].indexOf(d.f)>=0&&!isNaN(parseFloat(t.value))?String(tf(parseFloat(t.value))):t.value)}else if(d.s){var v=parseFloat(t.value);if(!isNaN(v)&&v>=0)S[d.s]=v}else return false;save();return true}
 document.addEventListener('click',function(e){
  var t=e.target.closest('[data-k],[data-go],[data-fin],[data-rt],[data-del],[data-in],[data-out],[data-imp],[data-rl],[data-rst],[data-pg],[data-ex],[data-menu],[data-th],[data-new],[data-open],[data-start],[data-esave],[data-edel],[data-ecopy],[data-copy],[data-ek],[data-et],[data-bt],[data-sub],[data-lvx],[data-stg],[data-tr],[data-phg],[data-snd],[data-over],[data-saveas],[data-incadd],[data-incdel],[data-bopen],[data-bclose],[data-pbo]');if(!t)return;var d=t.dataset;
- var go=function(p){PAGE=p;try{localStorage.setItem('bb-page',p==='editor'?'recipes':p)}catch(e){}closeNav();render();window.scrollTo(0,0)};
+ var go=function(p){PAGE=p;try{localStorage.setItem('bb-page',p==='editor'?'recipes':p)}catch(e){}closeNav();render();window.scrollTo(0,0);requestAnimationFrame(repaint)};
  if(d.pg){if(PAGE==='editor'&&d.pg!=='editor'){if(EDD&&!confirm('Discard unsaved changes to this recipe?'))return;ED=null;EDD=false}if(d.pg==='bakes')setBV(false);go(d.pg);return}
  if(d.bopen){if(hasBake()){setBV(true);BTAB=null;render();window.scrollTo(0,0);tick()}return}
  if(d.bclose){save();flush();setBV(false);BTAB=null;render();window.scrollTo(0,0);return}
