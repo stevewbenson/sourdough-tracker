@@ -158,18 +158,25 @@ function persist(){try{localStorage.setItem('bb-sts',STS);localStorage.setItem('
 function runSig(r){var c={};for(var k in r)if(k!=='mt'&&k!=='v'&&k!=='sg')c[k]=r[k];if(c.tm&&c.tm.idle)c.tm=null;return JSON.stringify(c)}
 function save(){STS=Math.max(Date.now(),STS+1);var r=S.run;if(r&&r.rcp){r.mt=STS;var sg=runSig(r);if(sg!==r.sg){r.sg=sg;r.v=(+r.v||0)+1}}persist();sched()}
 function runPrev(){try{return JSON.parse(localStorage.getItem('bb-run-prev')||'null')}catch(e){return null}}
-function runTake(lr,rr){var lH=!!(lr&&lr.rcp),rH=!!(rr&&rr.rcp),lm=+(lr&&lr.mt)||0,rm=+(rr&&rr.mt)||0,lE=+(lr&&lr.ebn)||0,rE=+(rr&&rr.ebn)||0;
- if(lH&&rH){var lb=+lr.bn||0,rb=+rr.bn||0;if(lb!==rb)return rb>lb?'r':'l';var lv=+lr.v||0,rv=+rr.v||0;if(rv!==lv)return rv>lv?'r':'l';return lastEv(rr)>lastEv(lr)?'r':'l'}
- if(lH)return((+lr.bn||0)>rE||lm>rm)?'l':'r';
- if(rH)return((+rr.bn||0)>lE||rm>lm)?'r':'l';
- return rm>lm?'r':'l'}
+function runNewer(a,b){var x=+a.bn||0,y=+b.bn||0;if(x!==y)return x>y;return(+a.rs||0)>(+b.rs||0)}
+function runEnded(run,mk){if(!mk||!(mk.erid||mk.ebn))return false;var rb=+run.bn||0,mb=+mk.ebn||0;
+ if(run.rid&&mk.erid){if(run.rid===mk.erid)return(+run.v||0)<=(+mk.ev||0);if(rb!==mb)return mb>rb;return(+run.rs||0)<=(+mk.ers||0)}
+ if(rb!==mb)return mb>rb;if(+run.rs)return(+run.rs)<=(+mk.mt||0);return true}
+function runTake(lr,rr){var lH=!!(lr&&lr.rcp),rH=!!(rr&&rr.rcp);
+ if(lH&&rH){if(lr.rid&&rr.rid&&lr.rid!==rr.rid)return runNewer(rr,lr)?'r':'l';
+  if(!(lr.rid&&rr.rid)){var lb=+lr.bn||0,rb=+rr.bn||0;if(lb!==rb)return rb>lb?'r':'l'}
+  var lv=+lr.v||0,rv=+rr.v||0;if(rv!==lv)return rv>lv?'r':'l';return lastEv(rr)>lastEv(lr)?'r':'l'}
+ if(lH)return runEnded(lr,rr)?'r':'l';
+ if(rH)return runEnded(rr,lr)?'l':'r';
+ return(+(rr&&rr.ebn)||0)>(+(lr&&lr.ebn)||0)?'r':'l'}
 var SYNCED=false,SUID=null,DIRTY=false,RETRY=0,PTM=null,PUSHING=0,LASTPUSH=0;
 function lastEv(r){var m=0,k,a=r&&r.ts,b=r&&r.at;if(a)for(k in a)if(+a[k]>m)m=+a[k];if(b)for(k in b)if(+b[k]>m)m=+b[k];return m}
 function doPush(){clearTimeout(PTM);if(!(FB&&USER&&SYNCED))return;PUSHING=STS;LASTPUSH=Date.now();FB.pushSet(curSet(),STS)}
 function flush(){clearTimeout(stimer);doPush()}
-function endRun(){var r0=S.run||{},b=Math.max(+r0.bn||0,+r0.ebn||0);S.run={mt:Date.now(),ebn:b};setBV(false)}
+function newRid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function endRun(){var r0=S.run||{},b=Math.max(+r0.bn||0,+r0.ebn||0),has=!!r0.rcp;S.run={mt:Date.now(),ebn:b,erid:has?(r0.rid||''):(r0.erid||''),ers:has?(+r0.rs||0):(+r0.ers||0),ev:has?(+r0.v||0)+1:(+r0.ev||0)};setBV(false)}
 function $(id){return document.getElementById(id)}
-var OZ=28.3495,VER='2026-12-02 build 64';
+var OZ=28.3495,VER='2026-12-02 build 65';
 function reloadApp(){var p=[];if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(a){return Promise.all(a.map(function(x){return x.unregister()}))}));if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!=='bb-ph'}).map(function(n){return caches.delete(n)}))}));Promise.all(p).catch(function(){}).then(function(){try{sessionStorage.setItem('bb-ref','1')}catch(e){}location.replace(location.href.split('#')[0].split('?')[0]+'?r='+Date.now())})}
 var ICP={flour:'M9 3h6l-1 3c2.5 1.5 4 4 4 7 0 4-2.5 8-6 8s-6-4-6-8c0-3 1.5-5.5 4-7zM9.5 6h5M10 13h4',
 wheat:'M12 22V8M12 8C10.5 6.8 10.5 4.8 12 3c1.5 1.8 1.5 3.8 0 5zM12 12c-2.5 0-4-1.5-4-4 2.5 0 4 1.5 4 4zM12 12c2.5 0 4-1.5 4-4-2.5 0-4 1.5-4 4zM12 17c-2.5 0-4-1.5-4-4 2.5 0 4 1.5 4 4zM12 17c2.5 0 4-1.5 4-4-2.5 0-4 1.5-4 4z',
@@ -384,7 +391,7 @@ if(AFTERREF)[150,500,1000,1800,3000,5000].forEach(function(ms){setTimeout(wake,m
  var p=document.createElement('div');p.style.cssText='position:fixed;top:0;left:0;width:0;height:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top,0px)';document.body.appendChild(p);
  function upd(){var v=(parseFloat(getComputedStyle(p).paddingTop)||0)+'px',h=document.documentElement;if(h.style.getPropertyValue('--sat')!==v)h.style.setProperty('--sat',v)}
  upd();['resize','orientationchange','pageshow','load','focus'].forEach(function(e){window.addEventListener(e,upd)});[150,500,1200,2500,5000].forEach(function(t){setTimeout(upd,t)})})();
-var CHG=['Syncing is fully automatic. The Sync now and Get it buttons are gone: every change on any device is sent within a moment, and a failed send retries by itself until it goes through.','Settings > Cloud sync now only shows status.'],CHGSHOWN=false;
+var CHG=['Deleting or finishing a bake now reaches all your devices reliably, even when their clocks differ. Each bake has its own identity, so a delete can no longer bring the bake back.','If a bake is still showing on a device after you deleted it elsewhere, Refresh that device once to pick up this fix.'],CHGSHOWN=false;
 function chgSeen(v){try{if(v){localStorage.setItem('sd_chg_seen',v);return v}return localStorage.getItem('sd_chg_seen')}catch(e){return v?v:CHGSHOWN?VER:null}}
 function showChg(){if(CHGSHOWN||chgSeen()===VER||document.getElementById('chgo'))return;var host=document.querySelector('.pg');if(!host)return;CHGSHOWN=true;
  var o=document.createElement('div');o.id='chgo';o.className='chgb';o.innerHTML='<div class="lvk">What\u2019s new</div><h2 style="margin:2px 0 4px">Version '+esc(VER)+'</h2><ul>'+CHG.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul><button class="pill" id="chgx" style="width:100%;margin:14px 0 0">Got it</button>';
@@ -708,7 +715,7 @@ window.onRemoteSet=function(set,sts,cached){
    S.run=JSON.parse(JSON.stringify(rr||{mt:Date.now()}));S.bn=Math.max(+S.bn||0,+(S.run&&S.run.bn)||0);did=true}
   else if(lr&&lr.rcp)S.bn=Math.max(+S.bn||0,+lr.bn||0);
   if(did)persist();
-  if(t==='l'&&!cached&&lr&&lr.rcp&&(!rr||!rr.rcp||(+rr.v||0)<(+lr.v||0)||(+rr.bn||0)!==(+lr.bn||0))){STS=Math.max(STS,(sts||0)+1,Date.now());persist();sched()}}
+  if(t==='l'&&!cached&&lr&&(lr.rcp?(!rr||!rr.rcp||(+rr.v||0)<(+lr.v||0)||(+rr.bn||0)!==(+lr.bn||0)||rr.rid!==lr.rid):(rr&&rr.rcp))){STS=Math.max(STS,(sts||0)+1,Date.now());persist();sched()}}
  if(did&&!busy())render();
  if(!all&&!cached&&STS>(sts||0)&&FB&&USER){DIRTY=true;doPush()}};
 var SYN={t:0,err:''};
@@ -904,7 +911,7 @@ document.addEventListener('click',function(e){
   var R1=cp(ED);R1.name=R1.name.trim();R1.id=R1.id||Date.now();R1.ts=Date.now();RCP=RCP.filter(function(x){return String(x.id)!==String(R1.id)});RCP.unshift(R1);persist();if(FB)FB.pushRecipe(R1);ED=null;EDD=false;go('recipes');return}
  if(d.edel&&ED){if(!confirm('Delete this recipe? Past bakes keep their own copy of it.'))return;var id0=ED.id;RCP=RCP.filter(function(x){return String(x.id)!==String(id0)});persist();if(FB&&id0)FB.delRecipe(id0);ED=null;EDD=false;go('recipes');return}
  if(d.start&&ED){if(hasBake()&&!confirm('A bake is already in progress. Replace it with this recipe?'))return;
-  var R0=cp(ED);if(!String(R0.name).trim())R0.name='Untitled recipe';S.bn=(+S.bn||0)+1;S.run={rcp:R0,st:'plan',cur:'tk',ts:{},bn:S.bn};ED=null;EDD=false;BTAB='plan';setBV(true);save();go('bakes');tick();return}
+  var R0=cp(ED);if(!String(R0.name).trim())R0.name='Untitled recipe';S.bn=(+S.bn||0)+1;S.run={rcp:R0,st:'plan',cur:'tk',ts:{},bn:S.bn,rid:newRid(),rs:Date.now()};ED=null;EDD=false;BTAB='plan';setBV(true);save();go('bakes');tick();return}
  if((d.go||d.fin||d.rt||d.rst||d.tr||d.stg||d.phg!=null)&&!hasBake())return;
  if(d.stg){setStage(run(),d.stg);save();render();window.scrollTo(0,0);tick();return}
  if(d.phg!=null){var r3=run(),tb=BTAB||r3.st,t3=r3.ts||{},S3=stepsFor(r3.rcp).filter(function(s){return grpOf(s.id)===tb&&phOf(s.id,tb)===+d.phg}),tg=S3.filter(function(s){return !t3[s.id]})[0]||S3[0];if(tg&&tg.id!==r3.cur){r3.cur=tg.id;syncSt(r3);arrive(r3)}save();render();return}
@@ -973,7 +980,7 @@ function delToolRow(id,r){var p=String(id).split(':'),k=p[0],i=p[1];if(!confirm(
  S.tools[k]=tlog(k).filter(function(o){return String(o.id)!==String(i)});open=null;save();render()}
 function startRow(id,r){var rr=RCP.filter(function(x){return String(x.id)===String(id)})[0];if(!rr){if(r)setX(r,0,true);open=null;return}
  if(hasBake()&&!confirm('A bake is already in progress. Replace it with this recipe?')){if(r)setX(r,0,true);open=null;return}
- var R0=normRecipe(cp(rr));if(!String(R0.name).trim())R0.name='Untitled recipe';S.bn=(+S.bn||0)+1;S.run={rcp:R0,st:'plan',cur:'tk',ts:{},bn:S.bn};ED=null;EDD=false;BTAB='plan';setBV(true);open=null;save();
+ var R0=normRecipe(cp(rr));if(!String(R0.name).trim())R0.name='Untitled recipe';S.bn=(+S.bn||0)+1;S.run={rcp:R0,st:'plan',cur:'tk',ts:{},bn:S.bn,rid:newRid(),rs:Date.now()};ED=null;EDD=false;BTAB='plan';setBV(true);open=null;save();
  PAGE='bakes';try{localStorage.setItem('bb-page','bakes')}catch(e){}closeNav();render();window.scrollTo(0,0);tick()}
 document.addEventListener('pointerdown',function(e){var r=e.target.closest('.sw>.lrow,.sw>.rr');
  if(!r){if(!e.target.closest('.swd,.sws'))closeOpen();row=null;return}
