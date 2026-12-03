@@ -155,13 +155,21 @@ try{DEL=JSON.parse(localStorage.getItem('bb-del')||'[]');STS=+localStorage.getIt
 function curSet(){var c={};for(var k in S)if(k!=='ticks'&&k!=='notes')c[k]=S[k];c.av=VER;return c}
 function bnum(v){var m=/build (\d+)/.exec(String(v||''));return m?+m[1]:0}
 function persist(){try{localStorage.setItem('bb-sts',STS);localStorage.setItem('bb-del',JSON.stringify(DEL));localStorage.setItem('bakeboard-log',JSON.stringify(LOG));localStorage.setItem('bakeboard-set',JSON.stringify(curSet()));localStorage.setItem('bb-recipes',JSON.stringify(RCP))}catch(e){}}
-function save(){STS=Math.max(Date.now(),STS+1);if(S.run&&S.run.rcp)S.run.mt=STS;persist();sched()}
-var SYNCED=false,SUID=null;
+function runSig(r){var c={};for(var k in r)if(k!=='mt'&&k!=='v'&&k!=='sg')c[k]=r[k];if(c.tm&&c.tm.idle)c.tm=null;return JSON.stringify(c)}
+function save(){STS=Math.max(Date.now(),STS+1);var r=S.run;if(r&&r.rcp){r.mt=STS;var sg=runSig(r);if(sg!==r.sg){r.sg=sg;r.v=(+r.v||0)+1}}persist();sched()}
+function runPrev(){try{return JSON.parse(localStorage.getItem('bb-run-prev')||'null')}catch(e){return null}}
+function runTake(lr,rr){var lH=!!(lr&&lr.rcp),rH=!!(rr&&rr.rcp),lm=+(lr&&lr.mt)||0,rm=+(rr&&rr.mt)||0,lE=+(lr&&lr.ebn)||0,rE=+(rr&&rr.ebn)||0;
+ if(lH&&rH){var lb=+lr.bn||0,rb=+rr.bn||0;if(lb!==rb)return rb>lb?'r':'l';var lv=+lr.v||0,rv=+rr.v||0;if(rv!==lv)return rv>lv?'r':'l';return lastEv(rr)>lastEv(lr)?'r':'l'}
+ if(lH)return((+lr.bn||0)>rE||lm>rm)?'l':'r';
+ if(rH)return((+rr.bn||0)>lE||rm>lm)?'r':'l';
+ return rm>lm?'r':'l'}
+var SYNCED=false,SUID=null,DIRTY=false,RETRY=0,PTM=null,PUSHING=0,LASTPUSH=0;
 function lastEv(r){var m=0,k,a=r&&r.ts,b=r&&r.at;if(a)for(k in a)if(+a[k]>m)m=+a[k];if(b)for(k in b)if(+b[k]>m)m=+b[k];return m}
-function flush(){clearTimeout(stimer);if(FB&&USER&&SYNCED)FB.pushSet(curSet(),STS)}
+function doPush(){clearTimeout(PTM);if(!(FB&&USER&&SYNCED))return;PUSHING=STS;LASTPUSH=Date.now();FB.pushSet(curSet(),STS)}
+function flush(){clearTimeout(stimer);doPush()}
 function endRun(){var r0=S.run||{},b=Math.max(+r0.bn||0,+r0.ebn||0);S.run={mt:Date.now(),ebn:b};setBV(false)}
 function $(id){return document.getElementById(id)}
-var OZ=28.3495,VER='2026-12-01 build 62';
+var OZ=28.3495,VER='2026-12-02 build 64';
 function reloadApp(){var p=[];if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(a){return Promise.all(a.map(function(x){return x.unregister()}))}));if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!=='bb-ph'}).map(function(n){return caches.delete(n)}))}));Promise.all(p).catch(function(){}).then(function(){try{sessionStorage.setItem('bb-ref','1')}catch(e){}location.replace(location.href.split('#')[0].split('?')[0]+'?r='+Date.now())})}
 var ICP={flour:'M9 3h6l-1 3c2.5 1.5 4 4 4 7 0 4-2.5 8-6 8s-6-4-6-8c0-3 1.5-5.5 4-7zM9.5 6h5M10 13h4',
 wheat:'M12 22V8M12 8C10.5 6.8 10.5 4.8 12 3c1.5 1.8 1.5 3.8 0 5zM12 12c-2.5 0-4-1.5-4-4 2.5 0 4 1.5 4 4zM12 12c2.5 0 4-1.5 4-4-2.5 0-4 1.5-4 4zM12 17c-2.5 0-4-1.5-4-4 2.5 0 4 1.5 4 4zM12 17c2.5 0 4-1.5 4-4-2.5 0-4 1.5-4 4z',
@@ -246,7 +254,7 @@ function setHtml(){var rows=function(a){return a.join('')};
  +sgrp('Timers',erow('clock','Timer in notification area',sbs([[1,'On'],[0,'Off']],S.kt===0?0:1,function(v){return 'data-k="kt" data-v="'+v+'"'}))+'<div class="note" style="padding:4px 8px 0">Shows the running timer with a progress bar when you pull down the notification area. To stay active it plays a silent track, which can pause music or podcasts in other apps. Status: '+ntfStatus()+'</div>'+(ISAND?erow('clock','Android text updates',sbs([[0,'Every second'],[1,'Every minute']],S.kq?1:0,function(v){return 'data-k="kq" data-v="'+v+'"'}))+'<div class="note" style="padding:4px 8px 0">If the notification flickers when its text changes, choose Every minute.</div>':'')+erow('clock','Test timer notification','<button class="sb" data-kttest="1">1 min</button>')+'<div class="note" style="padding:4px 8px 0">Starts a 1-minute test timer. Lock your phone and pull down the notification area to check it, and see if the alarm rings when it ends.</div>'
   +erow('pin','Notify when a timer ends',sbs([[1,'On'],[0,'Off']],(S.nf&&window.Notification&&Notification.permission==='granted')?1:0,function(v){return 'data-ntf="'+v+'"'}))+'<div class="note" style="padding:4px 8px 0">'+(!window.Notification?'This browser does not support notifications here. On iPhone, add the app to your Home Screen first.':Notification.permission==='denied'?'Notifications are blocked for this site. Allow them in your browser or phone settings, then turn this on.':'Pops up a notification if the app is in the background when a timer ends.')+'</div>'
   +erow('vol','Test alarm','<button class="sb" data-altest="1">Test</button>')+'<div class="note" style="padding:4px 8px 0">The alarm sounds and vibrates until you tap Dismiss. Sound follows the speaker button on the timer.</div>')
- +sgrp('Sync',erow('reload','Cloud sync','<button class="sb" data-syncnow="1">Sync now</button>')+(REMS&&REMS.run&&REMS.run.rcp&&!(S.run&&S.run.rcp)?erow('reload','Bake in the cloud','<button class="sb" data-pullrun="1">Get it</button>'):'')+'<div class="note" style="padding:4px 8px 0">'+syncStatus()+'</div>')
+ +sgrp('Cloud sync',(runPrev()?erow('reload','Bake that was replaced by a sync','<button class="sb" data-runundo="1">Restore it</button>'):'')+'<div class="note" style="padding:4px 8px 0">Syncing is automatic. '+syncStatus()+'</div>')
  +sgrp('Application',erow('reload','Refresh application','<button class="sb" data-rl="1">Refresh</button>')+'<div class="note" style="padding:4px 8px 0">Loads the latest version of the app. Your recipes and bakes stay saved.</div>')
  +'<details style="margin:6px 0 0"><summary>Import from the old GitHub sync</summary><div class="lbl">GitHub username</div><input id="gu" autocapitalize="none" autocorrect="off"><div class="lbl">Data repo name</div><input id="gr" value="sourdough-data" autocapitalize="none" autocorrect="off"><div class="lbl">Read-only access token</div><input id="gt" type="password" autocomplete="off"><button class="btn" data-imp="1">Import my old bakes</button><div class="note" id="imps"></div></details>'}
 function cp(o){return JSON.parse(JSON.stringify(o))}
@@ -376,7 +384,7 @@ if(AFTERREF)[150,500,1000,1800,3000,5000].forEach(function(ms){setTimeout(wake,m
  var p=document.createElement('div');p.style.cssText='position:fixed;top:0;left:0;width:0;height:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top,0px)';document.body.appendChild(p);
  function upd(){var v=(parseFloat(getComputedStyle(p).paddingTop)||0)+'px',h=document.documentElement;if(h.style.getPropertyValue('--sat')!==v)h.style.setProperty('--sat',v)}
  upd();['resize','orientationchange','pageshow','load','focus'].forEach(function(e){window.addEventListener(e,upd)});[150,500,1200,2500,5000].forEach(function(t){setTimeout(upd,t)})})();
-var CHG=['Fixed: a bake on one device could vanish from the cloud when another device had no bake. A bake now stays until you finish or end it.','New Settings > Cloud sync: shows whether this device is saving to the cloud, any error, and a Sync now button.','Fixed: Settings labels looked small and gray after the tracker update.','Refresh now restarts the app as a fresh launch, measures the top bar spacing explicitly, and nudges the page to repaint, to address the blank header after Refresh.','A bake now also syncs when another device finished a bake with the same number. Settings > Cloud sync shows what the cloud holds, with a Get it button if a bake is waiting there.'],CHGSHOWN=false;
+var CHG=['Syncing is fully automatic. The Sync now and Get it buttons are gone: every change on any device is sent within a moment, and a failed send retries by itself until it goes through.','Settings > Cloud sync now only shows status.'],CHGSHOWN=false;
 function chgSeen(v){try{if(v){localStorage.setItem('sd_chg_seen',v);return v}return localStorage.getItem('sd_chg_seen')}catch(e){return v?v:CHGSHOWN?VER:null}}
 function showChg(){if(CHGSHOWN||chgSeen()===VER||document.getElementById('chgo'))return;var host=document.querySelector('.pg');if(!host)return;CHGSHOWN=true;
  var o=document.createElement('div');o.id='chgo';o.className='chgb';o.innerHTML='<div class="lvk">What\u2019s new</div><h2 style="margin:2px 0 4px">Version '+esc(VER)+'</h2><ul>'+CHG.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul><button class="pill" id="chgx" style="width:100%;margin:14px 0 0">Got it</button>';
@@ -631,11 +639,11 @@ function overview(r,R,ST,tab){var t=atm(r),order=['plan','ferm','bake','done'],p
  return '<div class="note" style="text-align:center;margin:0 0 8px">'+(past?'This part of the bake is finished.':'This part of the bake has not started yet.')+'</div>'+ST.map(function(s){return '<div class="tr"><span>'+s.h+'</span><span>'+(t[s.id]?wk(t[s.id]):'—')+'</span></div>'}).join('')}
 var CHK='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
 function contBtn(r,R){var D=stepTimer(r.cur,R,r);return '<button class="pill cpill" data-tr="begin">Continue</button>'+(D?'<div class="note">Starts timer · '+hm(D.m)+' · '+esc(D.l)+'</div>':'')}
-function stRow(r,R,c,s,ro){var t=r.ts||{},A=r.at||{},id=s.id,dn=!!t[id],cur=!ro&&id===r.cur&&!dn,D=stepTimer(id,R,r),a0=A[id]||t[id],run=cur&&r.tp,
+function stRow(r,R,c,s,ro){var t=r.ts||{},A=r.at||{},id=s.id,dn=!!t[id],cur=!ro&&id===r.cur&&!dn,D=stepTimer(id,R,r),a0=A[id]||t[id],run=cur&&r.tp,fin=!!(run&&r.tm&&!r.tm.paused&&r.tm.end&&r.tm.end<=Date.now()),
  am=function(lb,k,rec){var act=r.act||{},a=parseFloat(act[k]),v=isNaN(a)?rec:a;return '<div class="add"><b>'+dm(v)+'</b> '+lb+'</div>'};
  if(dn){var d2='';if(D&&a0&&t[id]>a0+1000)d2=wk(a0)+' → '+wk(t[id])+' · '+du(a0,t[id])+((r.er&&r.er[id])?' · stopped early':'');else if(a0)d2=wk(a0);
   return '<div class="tsl dn"><div><span class="ck">'+CHK+'</span>'+esc(s.h)+'</div><div class="sld">'+d2+'</div></div>'}
- if(cur)return '<div class="slc"><div class="stt">'+esc(s.h)+'</div>'+(run?'<div class="note">Started '+wk(a0)+(r.tm&&r.tm.end&&!r.tm.paused?' · ends '+tm(r.tm.end):'')+'</div>':'')+body(id,r,R,c,am)+incHtml(id,R)+(run?'<button class="btn ghost" data-tr="next">Finish early</button>':contBtn(r,R))+'</div>';
+ if(cur)return '<div class="slc"><div class="stt">'+esc(s.h)+'</div>'+(run?'<div class="note">'+(fin?'Timer finished at '+tm(r.tm.end)+'. Continue logs the end time and moves on.':'Started '+wk(a0)+(r.tm&&r.tm.end&&!r.tm.paused?' · ends '+tm(r.tm.end):''))+'</div>':'')+body(id,r,R,c,am)+incHtml(id,R)+(run?(fin?'<button class="pill cpill" data-tr="next">Continue</button>':'<button class="btn ghost" data-tr="next">Finish early</button>'):contBtn(r,R))+'</div>';
  return '<div class="tsl up"><div>'+esc(s.h)+'</div>'+(D?'<div class="sld">'+hm(D.m)+' · '+esc(D.l)+'</div>':'')+'</div>'}
 function trackHtml(r,R,tab){var c=compute(R),t=r.ts||{},ALL=stepsFor(R).filter(function(s){return s.id!=='fn'}),
  grp=function(g){return ALL.filter(function(s){return grpOf(s.id)===g})},
@@ -682,7 +690,7 @@ function unb64(t){return decodeURIComponent(escape(atob(t.replace(/\n/g,''))))}
 function busy(){var a=document.activeElement;return a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA')}
 function msg(t){var e=$('sync');if(e)e.textContent=t}
 var USER=null,FB=null,READY=false;
-function sched(){clearTimeout(stimer);if(FB&&USER&&SYNCED)stimer=setTimeout(function(){FB.pushSet(curSet(),STS)},1500)}
+function sched(){DIRTY=true;clearTimeout(stimer);if(FB&&USER&&SYNCED)stimer=setTimeout(doPush,400)}
 window.onUser=function(u,fb){FB=fb;READY=true;if(u){setTimeout(showChg,700);if(AFTERREF)[300,900,2000].forEach(function(ms){setTimeout(wake,ms)})}var nid=u?u.uid:null;if(nid!==SUID){SUID=nid;SYNCED=false;clearTimeout(stimer)}
  if(u){var old=null;try{old=localStorage.getItem('bb-uid')}catch(e){}
   try{localStorage.setItem('bb-uid',u.uid)}catch(e){}
@@ -694,17 +702,21 @@ window.onRemoteSet=function(set,sts,cached){
  if(!cached)SYNCED=true;if(set)REMS={run:set.run||null,sts:sts,t:Date.now()};
  var all=!!(set&&sts>STS),did=false;
  if(set&&bnum(set.av)>bnum(VER))msg('Another device is on a newer version. Open Settings and tap Refresh to update this one.');
- if(set){var lr=S.run,rr=set.run,same=!!(lr&&rr&&lr.rcp&&rr.rcp&&lr.bn&&lr.bn===rr.bn),le=lastEv(lr),re=lastEv(rr),rAhead=same&&re>le,lAhead=same&&le>re,lmt=(lr&&lr.mt)||0,rmt=(rr&&rr.mt)||0,
-  lHas=!!(lr&&lr.rcp),rHas=!!(rr&&rr.rcp),lb=lHas?(+lr.bn||0):0,rb=rHas?(+rr.bn||0):0,lE=+(lr&&lr.ebn)||0,rE=+(rr&&rr.ebn)||0,fr=null;
-  if(!lHas&&rHas&&(rb>lE||rmt>lmt))fr='r';else if(lHas&&!rHas&&(lb>rE||lmt>rmt))fr='l';
-  if(all){var keep=fr==='l'||(fr!=='r'&&lHas&&(lAhead||(!rAhead&&lmt>rmt)));for(var k in set)S[k]=set[k];if(keep){S.run=lr;S.bn=Math.max(+S.bn||0,+lr.bn||0)}STS=sts;persist();did=true;if(keep){STS=Math.max(STS,Date.now());sched()}}
-  else if(rAhead||fr==='r'){S.run=rr;S.bn=Math.max(+S.bn||0,+rr.bn||0);persist();did=true}
-  else if(fr==='l'&&!cached){STS=Math.max(STS,(sts||0)+1);persist();sched()}}
+ if(set){var lr=S.run,rr=set.run,t=cached?'l':runTake(lr,rr);
+  if(all){for(var k in set)if(k!=='run')S[k]=set[k];STS=sts;did=true}
+  if(t==='r'){if(lr&&lr.rcp&&(!rr||!rr.rcp||runSig(lr)!==runSig(rr))){try{localStorage.setItem('bb-run-prev',JSON.stringify({t:Date.now(),run:lr}))}catch(e){}}
+   S.run=JSON.parse(JSON.stringify(rr||{mt:Date.now()}));S.bn=Math.max(+S.bn||0,+(S.run&&S.run.bn)||0);did=true}
+  else if(lr&&lr.rcp)S.bn=Math.max(+S.bn||0,+lr.bn||0);
+  if(did)persist();
+  if(t==='l'&&!cached&&lr&&lr.rcp&&(!rr||!rr.rcp||(+rr.v||0)<(+lr.v||0)||(+rr.bn||0)!==(+lr.bn||0))){STS=Math.max(STS,(sts||0)+1,Date.now());persist();sched()}}
  if(did&&!busy())render();
- if(!all&&!cached&&STS>(sts||0)&&FB&&USER)FB.pushSet(curSet(),STS)};
+ if(!all&&!cached&&STS>(sts||0)&&FB&&USER){DIRTY=true;doPush()}};
 var SYN={t:0,err:''};
-window.onPushDone=function(e){SYN.t=Date.now();SYN.err=e?String(e.code||e.message||e):'';if(PAGE==='settings'&&!busy())render()};
-function syncStatus(){var rr=REMS&&REMS.run,cb=REMS?(rr&&rr.rcp?'Cloud has bake #'+rr.bn+' (stage '+(rr.st||'?')+').':'Cloud has no active bake'+(rr&&rr.ebn?' (last finished #'+rr.ebn+').':'.')):'Cloud not read yet.',le=S.run&&S.run.ebn?' This device last finished #'+S.run.ebn+'.':'',b=S.run&&S.run.rcp?'Bake on this device: #'+S.run.bn+'.':'No bake on this device.',st=!USER?'Signed out.':!SYNCED?'Waiting for the first response from the cloud.':'Connected.',p=SYN.t?(SYN.err?'Last save failed ('+SYN.err+').':'Last saved to the cloud at '+tm(SYN.t)+'.'):'Nothing saved to the cloud since this page opened.';return esc([st,p,b+le,cb,'Version '+VER+'.'].join(' '))}
+window.onPushDone=function(e){SYN.t=Date.now();SYN.err=e?String(e.code||e.message||e):'';
+ if(e){RETRY++;clearTimeout(PTM);PTM=setTimeout(doPush,Math.min(30000,2000*Math.pow(2,RETRY-1)))}else{RETRY=0;if(PUSHING===STS)DIRTY=false}
+ if(PAGE==='settings'&&!busy())render()};
+document.addEventListener('visibilitychange',function(){if(DIRTY)doPush()});window.addEventListener('pagehide',function(){if(DIRTY)doPush()});window.addEventListener('online',function(){if(DIRTY)doPush()});
+function syncStatus(){var rr=REMS&&REMS.run,cb=REMS?(rr&&rr.rcp?'Cloud has bake #'+rr.bn+' (v'+(rr.v||0)+', stage '+(rr.st||'?')+').':'Cloud has no active bake'+(rr&&rr.ebn?' (last finished #'+rr.ebn+').':'.')):'Cloud not read yet.',le=S.run&&S.run.ebn?' This device last finished #'+S.run.ebn+'.':'',b=S.run&&S.run.rcp?'Bake on this device: #'+S.run.bn+' (v'+(S.run.v||0)+').':'No bake on this device.',st=!USER?'Signed out.':!SYNCED?'Waiting for the first response from the cloud.':'Connected.',p=SYN.t?(SYN.err?'Last save failed ('+SYN.err+').':'Last saved to the cloud at '+tm(SYN.t)+'.'):'Nothing saved to the cloud since this page opened.';return esc([st,p,(DIRTY&&SYNCED?'Sending your latest changes. It retries on its own.':''),b+le,cb,'Version '+VER+'.'].filter(Boolean).join(' '))}
 window.onRemoteBakes=function(a){LOG=a.sort(function(x,y){return y.ts-x.ts});persist();if(!busy())render()};
 window.onRemoteRecipes=function(a){RCP=a.sort(function(x,y){return (y.ts||0)-(x.ts||0)});persist();if(!busy())render()};
 var PH={};
@@ -804,10 +816,10 @@ function ntfSync(){if(ALM)return;var r=S.run,t=r&&r.tm;if(!(t&&!t.paused&&!t.idl
  if(!ISAND||fresh||now-KA.pos>60000){KA.pos=now;msPos(tot,tot-left)}
  KA.on=true;KA.sig=base}
 function ntfStatus(){if(!('mediaSession' in navigator))return 'Not supported by this browser.';if(S.kt===0)return 'Off.';if(KA.err==='NotAllowedError')return 'Waiting. The browser blocks sound until you tap the screen.';if(KA.err)return 'Problem starting the track ('+KA.err+').';if(KA.yield)return 'Paused because another app is playing audio. The timer keeps running.';if(KA.on&&AUD&&!AUD.paused)return 'Active now.';return 'Ready. Starts when a timer is running.'}
-function tick(){if(PRD&&!busy()){PRD=false;render()}var t=run().tm,el=$('tdisp');
+function tick(){if(DIRTY&&FB&&USER&&SYNCED&&Date.now()-LASTPUSH>15000)doPush();if(PRD&&!busy()){PRD=false;render()}var t=run().tm,el=$('tdisp');
  var bf=document.querySelector('.trf[data-live]');if(bf){var bp=stepPct(run());bf.style.width=bp+'%';bf.dataset.w=bp;LB.w=bp}
  if(el){var i=tmInfo(t);el.textContent=i.txt;el.parentNode.classList.toggle('due',i.due);var lb=$('tlbl');if(lb)lb.textContent=i.lb}
- var t3=run().tm;if(t3&&!t3.paused&&!t3.idle&&t3.end<=Date.now()&&t3.ack!==t3.end){t3.ack=t3.end;fireAlarm(t3.label,t3.end);persist()}
+ var t3=run().tm;if(t3&&!t3.paused&&!t3.idle&&t3.end<=Date.now()&&t3.ack!==t3.end){t3.ack=t3.end;fireAlarm(t3.label,t3.end);persist();if(busy())PRD=true;else render()}
  if(KT&&KT.end<=Date.now()){var kt=KT;KT=null;fireAlarm(kt.label,kt.end,true)}
  ntfSync();if(USER&&checkDone()){if(busy())PRD=true;else render()}}
 function idleTimer(r){var D=stepTimer(r.cur,r.rcp,r);r.tm=D?{m:D.m,paused:true,idle:true,rem:D.m*60000,label:D.l}:null}
@@ -819,16 +831,14 @@ function nextStep(){var r=run(),id=r.cur;r.ts=r.ts||{};
  if(!r.tp&&!r.ts[id]){beginStep();return}
  if(r.tp&&!r.ts[id]){var left=r.tm?(r.tm.paused?r.tm.rem:r.tm.end-Date.now()):0;
   if(left>30000){if(!confirm('Finish this step early? The time you stop is recorded in the log.'))return;r.er=r.er||{};r.er[id]=1}
-  r.ts[id]=Date.now();r.tm=null}
+  r.ts[id]=(r.tm&&!r.tm.paused&&r.tm.end&&r.tm.end<=Date.now())?r.tm.end:Date.now();r.tm=null}
  advance(r)}
 function atm(r){var a={},t=r.ts||{},x=r.at||{},k;for(k in t)if(t[k])a[k]=t[k];for(k in x)if(x[k])a[k]=x[k];return a}
 function markAt(r,id){r.at=r.at||{};if(!r.at[id])r.at[id]=Date.now()}
 function beginStep(){var r=run(),D=stepTimer(r.cur,r.rcp,r);markAt(r,r.cur);if(D){r.tp=true;r.tm={m:D.m,end:Date.now()+D.m*60000,label:D.l}}else advance(r)}
-function checkDone(){var r=S.run;if(!r||!r.rcp||!r.tm||r.tm.paused||!r.cur||r.st!=='bake'||!r.tp)return false;
- r.ts=r.ts||{};if(r.ts[r.cur])return false;
- if(r.tm.end-Date.now()>0)return false;
- var e=r.tm.end;if(r.tm.ack!==e){r.tm.ack=e;fireAlarm(r.tm.label,e)}
- r.ts[r.cur]=Math.min(Date.now(),e);advance(r);persist();return true}
+function checkDone(){var r=S.run;if(!r||!r.rcp||!r.tm||r.tm.paused||r.tm.idle||!r.cur||r.st!=='bake'||!r.tp)return false;
+ if((r.ts||{})[r.cur]||r.tm.end-Date.now()>0)return false;
+ var e=r.tm.end;if(r.tm.ack!==e){r.tm.ack=e;fireAlarm(r.tm.label,e);persist();return true}return false}
 function prevStep(){var r=run(),ids=curIds(),i=ids.indexOf(r.cur),t=r.ts=r.ts||{},a=r.at=r.at||{};
  if(r.tp||a[r.cur]||t[r.cur]){if(!confirm('Undo this step? Its log entry is cleared.'))return;delete a[r.cur];delete t[r.cur];if(r.er)delete r.er[r.cur];arrive(r);return}
  if(i<=0)return;var p=ids[i-1];if(!confirm('Go back to the previous step? Its log entry is cleared.'))return;delete t[p];delete a[p];if(r.er)delete r.er[p];r.cur=p;SUB=null;syncSt(r);arrive(r)}
@@ -867,7 +877,7 @@ function render(){document.body.classList.toggle('out',!USER);
  var hz=document.querySelector('.hs.cur'),bx=document.querySelector('.hz');if(hz&&bx){var ra=hz.getBoundingClientRect(),rb=bx.getBoundingClientRect();bx.scrollLeft=bx.scrollLeft+(ra.left-rb.left)-(bx.clientWidth-ra.width)/2}}
 function store(t){if(t.dataset.auth||t.dataset.tool)return false;var d=t.dataset,r=run();if(t.id==='sname'){S.sn=t.value;save();return true}if(t.id==='nbake'){var nb=parseInt(t.value,10);if(nb>=1){S.bn=nb-1;save()}return true}if(t.id==='notes')r.notes=t.value;else if(d.a){r.act=r.act||{};if(t.value==='')delete r.act[d.a];else r.act[d.a]=(S.lb&&!isNaN(parseFloat(t.value))?String(wg(parseFloat(t.value))):t.value)}else if(d.f){r.f=r.f||{};r.f[d.f]=(S.tc&&['mt','rt','it'].indexOf(d.f)>=0&&!isNaN(parseFloat(t.value))?String(tf(parseFloat(t.value))):t.value)}else if(d.s){var v=parseFloat(t.value);if(!isNaN(v)&&v>=0)S[d.s]=v}else return false;save();return true}
 document.addEventListener('click',function(e){
- var t=e.target.closest('[data-k],[data-go],[data-fin],[data-rt],[data-del],[data-in],[data-out],[data-imp],[data-rl],[data-syncnow],[data-pullrun],[data-rst],[data-pg],[data-ex],[data-menu],[data-th],[data-new],[data-open],[data-start],[data-esave],[data-edel],[data-ecopy],[data-copy],[data-ek],[data-et],[data-bt],[data-sub],[data-lvx],[data-stg],[data-tr],[data-phg],[data-snd],[data-over],[data-saveas],[data-incadd],[data-incdel],[data-bopen],[data-bclose],[data-pbo]');if(!t)return;var d=t.dataset;
+ var t=e.target.closest('[data-k],[data-go],[data-fin],[data-rt],[data-del],[data-in],[data-out],[data-imp],[data-rl],[data-runundo],[data-rst],[data-pg],[data-ex],[data-menu],[data-th],[data-new],[data-open],[data-start],[data-esave],[data-edel],[data-ecopy],[data-copy],[data-ek],[data-et],[data-bt],[data-sub],[data-lvx],[data-stg],[data-tr],[data-phg],[data-snd],[data-over],[data-saveas],[data-incadd],[data-incdel],[data-bopen],[data-bclose],[data-pbo]');if(!t)return;var d=t.dataset;
  var go=function(p){PAGE=p;try{localStorage.setItem('bb-page',p==='editor'?'recipes':p)}catch(e){}closeNav();render();window.scrollTo(0,0);if(AFTERREF&&Date.now()-AFT0<15000)requestAnimationFrame(wake)};
  if(d.pg){if(PAGE==='editor'&&d.pg!=='editor'){if(EDD&&!confirm('Discard unsaved changes to this recipe?'))return;ED=null;EDD=false}if(d.pg==='bakes')setBV(false);go(d.pg);return}
  if(d.bopen){if(hasBake()){setBV(true);BTAB=null;render();window.scrollTo(0,0);tick()}return}
@@ -919,8 +929,7 @@ document.addEventListener('click',function(e){
  else if(d.out){FB.signOut();return}
  else if(d.imp){importOld();return}
  else if(d.rl){reloadApp();return}
- else if(d.pullrun){if(REMS&&REMS.run&&REMS.run.rcp){S.run=JSON.parse(JSON.stringify(REMS.run));S.bn=Math.max(+S.bn||0,+S.run.bn||0);setBV(true);STS=Math.max(STS,REMS.sts||0);persist();msg('Bake loaded from the cloud.');go('bakes');return}}
- else if(d.syncnow){STS=Math.max(Date.now(),STS+1);if(S.run&&S.run.rcp)S.run.mt=STS;persist();if(FB&&USER)FB.pushSet(curSet(),STS);SYN.err='';msg('Sending to the cloud...');render();return}
+ else if(d.runundo){var pv=runPrev();if(pv&&pv.run&&pv.run.rcp){S.run=pv.run;S.run.v=Math.max(+S.run.v||0,+(REMS&&REMS.run&&REMS.run.v)||0)+1;S.run.sg='';S.bn=Math.max(+S.bn||0,+S.run.bn||0);setBV(true);try{localStorage.removeItem('bb-run-prev')}catch(e){}save();msg('Bake restored.');go('bakes');return}}
  save();render();tick()});
 document.addEventListener('change',function(e){var t=e.target;
  if(t.id==='photo'){upPhoto(t.files&&t.files[0]);return}
