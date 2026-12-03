@@ -169,14 +169,14 @@ function runTake(lr,rr){var lH=!!(lr&&lr.rcp),rH=!!(rr&&rr.rcp);
  if(lH)return runEnded(lr,rr)?'r':'l';
  if(rH)return runEnded(rr,lr)?'l':'r';
  return(+(rr&&rr.ebn)||0)>(+(lr&&lr.ebn)||0)?'r':'l'}
-var SYNCED=false,SUID=null,DIRTY=false,RETRY=0,PTM=null,PUSHING=0,LASTPUSH=0;
+var LASTFETCH=0,SYNCED=false,SUID=null,DIRTY=false,RETRY=0,PTM=null,PUSHING=0,LASTPUSH=0;
 function lastEv(r){var m=0,k,a=r&&r.ts,b=r&&r.at;if(a)for(k in a)if(+a[k]>m)m=+a[k];if(b)for(k in b)if(+b[k]>m)m=+b[k];return m}
 function doPush(){clearTimeout(PTM);if(!(FB&&USER&&SYNCED))return;PUSHING=STS;LASTPUSH=Date.now();FB.pushSet(curSet(),STS)}
 function flush(){clearTimeout(stimer);doPush()}
 function newRid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
 function endRun(){var r0=S.run||{},b=Math.max(+r0.bn||0,+r0.ebn||0),has=!!r0.rcp;S.run={mt:Date.now(),ebn:b,erid:has?(r0.rid||''):(r0.erid||''),ers:has?(+r0.rs||0):(+r0.ers||0),ev:has?(+r0.v||0)+1:(+r0.ev||0)};setBV(false)}
 function $(id){return document.getElementById(id)}
-var OZ=28.3495,VER='2026-12-02 build 65';
+var OZ=28.3495,VER='2026-12-02 build 66';
 function reloadApp(){var p=[];if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(a){return Promise.all(a.map(function(x){return x.unregister()}))}));if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!=='bb-ph'}).map(function(n){return caches.delete(n)}))}));Promise.all(p).catch(function(){}).then(function(){try{sessionStorage.setItem('bb-ref','1')}catch(e){}location.replace(location.href.split('#')[0].split('?')[0]+'?r='+Date.now())})}
 var ICP={flour:'M9 3h6l-1 3c2.5 1.5 4 4 4 7 0 4-2.5 8-6 8s-6-4-6-8c0-3 1.5-5.5 4-7zM9.5 6h5M10 13h4',
 wheat:'M12 22V8M12 8C10.5 6.8 10.5 4.8 12 3c1.5 1.8 1.5 3.8 0 5zM12 12c-2.5 0-4-1.5-4-4 2.5 0 4 1.5 4 4zM12 12c2.5 0 4-1.5 4-4-2.5 0-4 1.5-4 4zM12 17c-2.5 0-4-1.5-4-4 2.5 0 4 1.5 4 4zM12 17c2.5 0 4-1.5 4-4-2.5 0-4 1.5-4 4z',
@@ -391,7 +391,7 @@ if(AFTERREF)[150,500,1000,1800,3000,5000].forEach(function(ms){setTimeout(wake,m
  var p=document.createElement('div');p.style.cssText='position:fixed;top:0;left:0;width:0;height:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top,0px)';document.body.appendChild(p);
  function upd(){var v=(parseFloat(getComputedStyle(p).paddingTop)||0)+'px',h=document.documentElement;if(h.style.getPropertyValue('--sat')!==v)h.style.setProperty('--sat',v)}
  upd();['resize','orientationchange','pageshow','load','focus'].forEach(function(e){window.addEventListener(e,upd)});[150,500,1200,2500,5000].forEach(function(t){setTimeout(upd,t)})})();
-var CHG=['Deleting or finishing a bake now reaches all your devices reliably, even when their clocks differ. Each bake has its own identity, so a delete can no longer bring the bake back.','If a bake is still showing on a device after you deleted it elsewhere, Refresh that device once to pick up this fix.'],CHGSHOWN=false;
+var CHG=['Fixed the root cause of sync not working: a device could sit on "waiting for the first response from the cloud" and never send or receive anything. The app now asks the cloud directly, keeps asking until it answers, and tells you why if it can\u2019t.','After this update, Refresh every device once. Then the bake deleted on one device will disappear from the others.'],CHGSHOWN=false;
 function chgSeen(v){try{if(v){localStorage.setItem('sd_chg_seen',v);return v}return localStorage.getItem('sd_chg_seen')}catch(e){return v?v:CHGSHOWN?VER:null}}
 function showChg(){if(CHGSHOWN||chgSeen()===VER||document.getElementById('chgo'))return;var host=document.querySelector('.pg');if(!host)return;CHGSHOWN=true;
  var o=document.createElement('div');o.id='chgo';o.className='chgb';o.innerHTML='<div class="lvk">What\u2019s new</div><h2 style="margin:2px 0 4px">Version '+esc(VER)+'</h2><ul>'+CHG.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul><button class="pill" id="chgx" style="width:100%;margin:14px 0 0">Got it</button>';
@@ -698,7 +698,7 @@ function busy(){var a=document.activeElement;return a&&(a.tagName==='INPUT'||a.t
 function msg(t){var e=$('sync');if(e)e.textContent=t}
 var USER=null,FB=null,READY=false;
 function sched(){DIRTY=true;clearTimeout(stimer);if(FB&&USER&&SYNCED)stimer=setTimeout(doPush,400)}
-window.onUser=function(u,fb){FB=fb;READY=true;if(u){setTimeout(showChg,700);if(AFTERREF)[300,900,2000].forEach(function(ms){setTimeout(wake,ms)})}var nid=u?u.uid:null;if(nid!==SUID){SUID=nid;SYNCED=false;clearTimeout(stimer)}
+window.onUser=function(u,fb){FB=fb;READY=true;LASTFETCH=Date.now()-7000;if(u){setTimeout(showChg,700);if(AFTERREF)[300,900,2000].forEach(function(ms){setTimeout(wake,ms)})}var nid=u?u.uid:null;if(nid!==SUID){SUID=nid;SYNCED=false;clearTimeout(stimer)}
  if(u){var old=null;try{old=localStorage.getItem('bb-uid')}catch(e){}
   try{localStorage.setItem('bb-uid',u.uid)}catch(e){}
   if(old&&old!==u.uid){try{['bakeboard-log','bakeboard-set','bb-sts','bb-del','bb-recipes'].forEach(function(k){localStorage.removeItem(k)})}catch(e){}location.reload();return}}
@@ -718,12 +718,13 @@ window.onRemoteSet=function(set,sts,cached){
   if(t==='l'&&!cached&&lr&&(lr.rcp?(!rr||!rr.rcp||(+rr.v||0)<(+lr.v||0)||(+rr.bn||0)!==(+lr.bn||0)||rr.rid!==lr.rid):(rr&&rr.rcp))){STS=Math.max(STS,(sts||0)+1,Date.now());persist();sched()}}
  if(did&&!busy())render();
  if(!all&&!cached&&STS>(sts||0)&&FB&&USER){DIRTY=true;doPush()}};
-var SYN={t:0,err:''};
+var SYN={t:0,err:'',fe:''};
+window.onFetchDone=function(e){SYN.fe=e?String(e.code||e.message||e):'';if(PAGE==='settings'&&!busy())render()};
 window.onPushDone=function(e){SYN.t=Date.now();SYN.err=e?String(e.code||e.message||e):'';
  if(e){RETRY++;clearTimeout(PTM);PTM=setTimeout(doPush,Math.min(30000,2000*Math.pow(2,RETRY-1)))}else{RETRY=0;if(PUSHING===STS)DIRTY=false}
  if(PAGE==='settings'&&!busy())render()};
-document.addEventListener('visibilitychange',function(){if(DIRTY)doPush()});window.addEventListener('pagehide',function(){if(DIRTY)doPush()});window.addEventListener('online',function(){if(DIRTY)doPush()});
-function syncStatus(){var rr=REMS&&REMS.run,cb=REMS?(rr&&rr.rcp?'Cloud has bake #'+rr.bn+' (v'+(rr.v||0)+', stage '+(rr.st||'?')+').':'Cloud has no active bake'+(rr&&rr.ebn?' (last finished #'+rr.ebn+').':'.')):'Cloud not read yet.',le=S.run&&S.run.ebn?' This device last finished #'+S.run.ebn+'.':'',b=S.run&&S.run.rcp?'Bake on this device: #'+S.run.bn+' (v'+(S.run.v||0)+').':'No bake on this device.',st=!USER?'Signed out.':!SYNCED?'Waiting for the first response from the cloud.':'Connected.',p=SYN.t?(SYN.err?'Last save failed ('+SYN.err+').':'Last saved to the cloud at '+tm(SYN.t)+'.'):'Nothing saved to the cloud since this page opened.';return esc([st,p,(DIRTY&&SYNCED?'Sending your latest changes. It retries on its own.':''),b+le,cb,'Version '+VER+'.'].filter(Boolean).join(' '))}
+document.addEventListener('visibilitychange',function(){if(DIRTY)doPush()});window.addEventListener('pagehide',function(){if(DIRTY)doPush()});window.addEventListener('online',function(){if(FB&&USER&&!SYNCED&&FB.fetchNow)FB.fetchNow();if(DIRTY)doPush()});
+function syncStatus(){var rr=REMS&&REMS.run,cb=REMS?(rr&&rr.rcp?'Cloud has bake #'+rr.bn+' (v'+(rr.v||0)+', stage '+(rr.st||'?')+').':'Cloud has no active bake'+(rr&&rr.ebn?' (last finished #'+rr.ebn+').':'.')):'Cloud not read yet.',le=S.run&&S.run.ebn?' This device last finished #'+S.run.ebn+'.':'',b=S.run&&S.run.rcp?'Bake on this device: #'+S.run.bn+' (v'+(S.run.v||0)+').':'No bake on this device.',st=!USER?'Signed out.':!SYNCED?(SYN.fe?'Cannot reach the cloud ('+SYN.fe+'). Trying again every 10 seconds.':'Connecting to the cloud...'):'Connected.',p=SYN.t?(SYN.err?'Last save failed ('+SYN.err+').':'Last saved to the cloud at '+tm(SYN.t)+'.'):'Nothing saved to the cloud since this page opened.';return esc([st,p,(DIRTY&&SYNCED?'Sending your latest changes. It retries on its own.':''),b+le,cb,'Version '+VER+'.'].filter(Boolean).join(' '))}
 window.onRemoteBakes=function(a){LOG=a.sort(function(x,y){return y.ts-x.ts});persist();if(!busy())render()};
 window.onRemoteRecipes=function(a){RCP=a.sort(function(x,y){return (y.ts||0)-(x.ts||0)});persist();if(!busy())render()};
 var PH={};
@@ -823,7 +824,7 @@ function ntfSync(){if(ALM)return;var r=S.run,t=r&&r.tm;if(!(t&&!t.paused&&!t.idl
  if(!ISAND||fresh||now-KA.pos>60000){KA.pos=now;msPos(tot,tot-left)}
  KA.on=true;KA.sig=base}
 function ntfStatus(){if(!('mediaSession' in navigator))return 'Not supported by this browser.';if(S.kt===0)return 'Off.';if(KA.err==='NotAllowedError')return 'Waiting. The browser blocks sound until you tap the screen.';if(KA.err)return 'Problem starting the track ('+KA.err+').';if(KA.yield)return 'Paused because another app is playing audio. The timer keeps running.';if(KA.on&&AUD&&!AUD.paused)return 'Active now.';return 'Ready. Starts when a timer is running.'}
-function tick(){if(DIRTY&&FB&&USER&&SYNCED&&Date.now()-LASTPUSH>15000)doPush();if(PRD&&!busy()){PRD=false;render()}var t=run().tm,el=$('tdisp');
+function tick(){if(USER&&FB&&FB.fetchNow&&!SYNCED&&Date.now()-LASTFETCH>10000){LASTFETCH=Date.now();FB.fetchNow()}if(DIRTY&&FB&&USER&&SYNCED&&Date.now()-LASTPUSH>15000)doPush();if(PRD&&!busy()){PRD=false;render()}var t=run().tm,el=$('tdisp');
  var bf=document.querySelector('.trf[data-live]');if(bf){var bp=stepPct(run());bf.style.width=bp+'%';bf.dataset.w=bp;LB.w=bp}
  if(el){var i=tmInfo(t);el.textContent=i.txt;el.parentNode.classList.toggle('due',i.due);var lb=$('tlbl');if(lb)lb.textContent=i.lb}
  var t3=run().tm;if(t3&&!t3.paused&&!t3.idle&&t3.end<=Date.now()&&t3.ack!==t3.end){t3.ack=t3.end;fireAlarm(t3.label,t3.end);persist();if(busy())PRD=true;else render()}
@@ -1023,7 +1024,7 @@ $('mb').innerHTML=ic('menu');applyTheme();render();init();
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import{getAuth,GoogleAuthProvider,signInWithRedirect,getRedirectResult,onAuthStateChanged,signOut,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail,updateProfile}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import{initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,setDoc,getDoc,deleteDoc,collection,onSnapshot}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import{initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,setDoc,getDoc,getDocFromServer,deleteDoc,collection,onSnapshot}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import{firebaseConfig}from"./firebase-config.js";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
 let uid=null,un=[];const cl=x=>JSON.parse(JSON.stringify(x)),er=e=>console.error(e);
@@ -1032,6 +1033,7 @@ const X={signIn:()=>{const p=new GoogleAuthProvider();p.setCustomParameters({pro
  emailUp:async(n,e,p)=>{const c=await createUserWithEmailAndPassword(auth,e,p);if(n){try{await updateProfile(c.user,{displayName:n});window.onUser(auth.currentUser,X)}catch(x){er(x)}}return c},
  reset:e=>sendPasswordResetEmail(auth,e),
  pushSet:(set,sts)=>{if(uid)setDoc(doc(db,'users',uid),{set:cl(set),sts}).then(()=>{window.onPushDone&&window.onPushDone(null)}).catch(e=>{er(e);window.onPushDone&&window.onPushDone(e)})},
+ fetchNow:()=>{if(!uid)return;getDocFromServer(doc(db,'users',uid)).then(s=>{const d=s.exists()?s.data():{};window.onRemoteSet(d.set||null,d.sts||0,false);window.onFetchDone&&window.onFetchDone(null)}).catch(e=>{window.onFetchDone&&window.onFetchDone(e)})},
  pushBake:e=>{if(uid)setDoc(doc(db,'users',uid,'bakes',String(e.id)),cl(e)).catch(er)},
  delBake:id=>{if(uid)deleteDoc(doc(db,'users',uid,'bakes',String(id))).catch(er)},
  pushRecipe:e=>{if(uid)setDoc(doc(db,'users',uid,'recipes',String(e.id)),cl(e)).catch(er)},
@@ -1040,7 +1042,7 @@ const X={signIn:()=>{const p=new GoogleAuthProvider();p.setCustomParameters({pro
  getPhoto:async id=>{const s=await getDoc(doc(db,'users',uid,'photos',id));if(!s.exists())throw 0;return s.data().d}};
 getRedirectResult(auth).catch(e=>{const m=document.getElementById('sync');if(m)m.textContent='Sign-in problem: '+e.message});
 onAuthStateChanged(auth,u=>{un.forEach(f=>f());un=[];uid=u?u.uid:null;
- if(u){un.push(onSnapshot(doc(db,'users',uid),s=>{const d=s.exists()?s.data():{};window.onRemoteSet(d.set||null,d.sts||0,s.metadata.fromCache)}));
+ if(u){un.push(onSnapshot(doc(db,'users',uid),{includeMetadataChanges:true},s=>{const d=s.exists()?s.data():{};window.onRemoteSet(d.set||null,d.sts||0,s.metadata.fromCache)}));X.fetchNow();
   un.push(onSnapshot(collection(db,'users',uid,'bakes'),s=>window.onRemoteBakes(s.docs.map(x=>x.data()))));
   un.push(onSnapshot(collection(db,'users',uid,'recipes'),s=>window.onRemoteRecipes(s.docs.map(x=>x.data()))))}
  window.onUser(u,X)});
