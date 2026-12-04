@@ -176,7 +176,7 @@ function flush(){clearTimeout(stimer);doPush()}
 function newRid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
 function endRun(){var r0=S.run||{},b=Math.max(+r0.bn||0,+r0.ebn||0),has=!!r0.rcp;S.run={mt:Date.now(),ebn:b,erid:has?(r0.rid||''):(r0.erid||''),ers:has?(+r0.rs||0):(+r0.ers||0),ev:has?(+r0.v||0)+1:(+r0.ev||0)};setBV(false)}
 function $(id){return document.getElementById(id)}
-var OZ=28.3495,VER='2026-12-02 build 66';
+var OZ=28.3495,VER='2026-12-03 build 67';
 function reloadApp(){var p=[];if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(a){return Promise.all(a.map(function(x){return x.unregister()}))}));if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!=='bb-ph'}).map(function(n){return caches.delete(n)}))}));Promise.all(p).catch(function(){}).then(function(){try{sessionStorage.setItem('bb-ref','1')}catch(e){}location.replace(location.href.split('#')[0].split('?')[0]+'?r='+Date.now())})}
 var ICP={flour:'M9 3h6l-1 3c2.5 1.5 4 4 4 7 0 4-2.5 8-6 8s-6-4-6-8c0-3 1.5-5.5 4-7zM9.5 6h5M10 13h4',
 wheat:'M12 22V8M12 8C10.5 6.8 10.5 4.8 12 3c1.5 1.8 1.5 3.8 0 5zM12 12c-2.5 0-4-1.5-4-4 2.5 0 4 1.5 4 4zM12 12c2.5 0 4-1.5 4-4-2.5 0-4 1.5-4 4zM12 17c-2.5 0-4-1.5-4-4 2.5 0 4 1.5 4 4zM12 17c2.5 0 4-1.5 4-4-2.5 0-4 1.5-4 4z',
@@ -239,7 +239,7 @@ function navHtml(){var it=[['recipes','mbook','Recipes'],['bakes','assign','Bake
  return '<div class="nbrand"><img src="logo.png" alt=""><span>Sourdough</span></div>'
  +it.map(function(x){return '<button class="ni'+(cur===x[0]?' on':'')+'" data-pg="'+x[0]+'">'+ic(x[1])+'<span>'+x[2]+'</span></button>'}).join('')
  +'<div class="nh">Account</div><button class="ni'+(PAGE==='profile'?' on':'')+'" data-pg="profile">'+avHtml(0)+'<span class="nm">'+esc(uname())+'</span></button>'
- +'<div class="navbot">Version '+esc(VER)+'</div>'}
+ +'<div class="navbot" data-ver="1">Version '+esc(VER)+'</div>'}
 function memSince(){var d=null;try{var c=USER.metadata&&USER.metadata.creationTime;if(c)d=new Date(c)}catch(e){}
  if(!d||isNaN(d)){var a=[];LOG.forEach(function(l){if(l.ts)a.push(+l.ts)});RCP.forEach(function(r){if(r.ts)a.push(+r.ts)});if(a.length)d=new Date(Math.min.apply(null,a))}
  return d&&!isNaN(d)?'<div class="note" style="margin:2px 0 0">Member since '+['January','February','March','April','May','June','July','August','September','October','November','December'][d.getMonth()]+' '+d.getDate()+', '+d.getFullYear()+'</div>':''}
@@ -258,11 +258,15 @@ function profHtml(){return '<div class="card" style="text-align:center"><div sty
 function setHtml(){var rows=function(a){return a.join('')};
  return sgrp('General',erow('jar','Starter name','<input class="sin" id="sname" maxlength="40" placeholder="Name your starter" value="'+esc(S.sn||'')+'">')+erow('book','Next bake number','<input class="sin" id="nbake" type="number" inputmode="numeric" min="1" step="1" value="'+((+S.bn||0)+1)+'">')+'<div class="note" style="padding:4px 8px 0">The next bake you start gets this number, then it counts up from there.</div>'+erow('sun','Theme',sbs([['system','Auto'],['light','Light'],['dark','Dark']],THEME,function(v){return 'data-th="'+v+'"'}))+'<div class="note" style="padding:4px 8px 0">Auto follows your device. Theme applies to this device only.</div>')
  +sgrp('Units',erow('scale','Weights',sbs([[0,'Metric'],[1,'US']],S.lb?1:0,function(v){return 'data-k="lb" data-v="'+v+'"'}))+erow('therm','Temperature',sbs([[0,'°F'],[1,'°C']],S.tc?1:0,function(v){return 'data-k="tc" data-v="'+v+'"'}))+'<div class="note" style="padding:4px 8px 0">With US weights, recipe boxes take ounces. Saved bakes convert automatically.</div>')
- +sgrp('Timers',erow('clock','Timer in notification area',sbs([[1,'On'],[0,'Off']],S.kt===0?0:1,function(v){return 'data-k="kt" data-v="'+v+'"'}))+'<div class="note" style="padding:4px 8px 0">Shows the running timer with a progress bar when you pull down the notification area. To stay active it plays a silent track, which can pause music or podcasts in other apps. Status: '+ntfStatus()+'</div>'+(ISAND?erow('clock','Android text updates',sbs([[0,'Every second'],[1,'Every minute']],S.kq?1:0,function(v){return 'data-k="kq" data-v="'+v+'"'}))+'<div class="note" style="padding:4px 8px 0">If the notification flickers when its text changes, choose Every minute.</div>':'')+erow('clock','Test timer notification','<button class="sb" data-kttest="1">1 min</button>')+'<div class="note" style="padding:4px 8px 0">Starts a 1-minute test timer. Lock your phone and pull down the notification area to check it, and see if the alarm rings when it ends.</div>'
-  +erow('pin','Notify when a timer ends',sbs([[1,'On'],[0,'Off']],(S.nf&&window.Notification&&Notification.permission==='granted')?1:0,function(v){return 'data-ntf="'+v+'"'}))+'<div class="note" style="padding:4px 8px 0">'+(!window.Notification?'This browser does not support notifications here. On iPhone, add the app to your Home Screen first.':Notification.permission==='denied'?'Notifications are blocked for this site. Allow them in your browser or phone settings, then turn this on.':'Pops up a notification if the app is in the background when a timer ends.')+'</div>'
-  +erow('vol','Test alarm','<button class="sb" data-altest="1">Test</button>')+'<div class="note" style="padding:4px 8px 0">The alarm sounds and vibrates until you tap Dismiss. Sound follows the speaker button on the timer.</div>')
- +sgrp('Cloud sync',(runPrev()?erow('reload','Bake that was replaced by a sync','<button class="sb" data-runundo="1">Restore it</button>'):'')+'<div class="note" style="padding:4px 8px 0">Syncing is automatic. '+syncStatus()+'</div>')
- +sgrp('Application',erow('reload','Refresh application','<button class="sb" data-rl="1">Refresh</button>')+'<div class="note" style="padding:4px 8px 0">Loads the latest version of the app. Your recipes and bakes stay saved.</div>')
+ +sgrp('Timers',erow('clock','Timer in notification area',sbs([[1,'On'],[0,'Off']],S.kt===0?0:1,function(v){return 'data-k="kt" data-v="'+v+'"'}))+'<div class="note" style="padding:4px 8px 0">Shows the running timer with a progress bar when you pull down the notification area. To stay active it plays a silent track, which can pause music or podcasts in other apps. Status: '+ntfStatus()+'</div>'+(ISAND?erow('clock','Android text updates',sbs([[0,'Every second'],[1,'Every minute']],S.kq?1:0,function(v){return 'data-k="kq" data-v="'+v+'"'}))+'<div class="note" style="padding:4px 8px 0">If the notification flickers when its text changes, choose Every minute.</div>':'')
+  +erow('pin','Notify when a timer ends',sbs([[1,'On'],[0,'Off']],(S.nf&&window.Notification&&Notification.permission==='granted')?1:0,function(v){return 'data-ntf="'+v+'"'}))+'<div class="note" style="padding:4px 8px 0">'+(!window.Notification?'This browser does not support notifications here. On iPhone, add the app to your Home Screen first.':Notification.permission==='denied'?'Notifications are blocked for this site. Allow them in your browser or phone settings, then turn this on.':'Pops up a notification if the app is in the background when a timer ends.')+'</div>')
+ +sgrp('About','<div data-ver="1" style="cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent">'+erow('gear','Version','<span class="note" style="margin:0">'+esc(VER)+'</span>')+'</div><div class="note" id="verhint" style="padding:4px 8px 0">'+(DEV?'Developer settings are on.':'')+'</div>')
+ +(DEV?sgrp('Developer settings',
+   erow('reload','Refresh application','<button class="sb" data-rl="1">Refresh</button>')+'<div class="note" style="padding:4px 8px 0">Loads the latest version of the app. Your recipes and bakes stay saved.</div>'
+   +erow('clock','Test timer notification','<button class="sb" data-kttest="1">1 min</button>')+'<div class="note" style="padding:4px 8px 0">Starts a 1-minute test timer. Lock your phone and pull down the notification area to check it, and see if the alarm rings when it ends.</div>'
+   +erow('vol','Test alarm','<button class="sb" data-altest="1">Test</button>')+'<div class="note" style="padding:4px 8px 0">The alarm sounds and vibrates until you tap Dismiss. Sound follows the speaker button on the timer.</div>'
+   +(runPrev()?erow('reload','Bake that was replaced by a sync','<button class="sb" data-runundo="1">Restore it</button>'):'')+'<div class="note" style="padding:4px 8px 0">Syncing is automatic. '+syncStatus()+'</div>'
+   +erow('x','Hide developer settings','<button class="sb" data-devoff="1">Hide</button>')+'<div class="note" style="padding:4px 8px 0">Hides this section again. Tap the version number 10 times to bring it back.</div>'):'')
  +'<details style="margin:6px 0 0"><summary>Import from the old GitHub sync</summary><div class="lbl">GitHub username</div><input id="gu" autocapitalize="none" autocorrect="off"><div class="lbl">Data repo name</div><input id="gr" value="sourdough-data" autocapitalize="none" autocorrect="off"><div class="lbl">Read-only access token</div><input id="gt" type="password" autocomplete="off"><button class="btn" data-imp="1">Import my old bakes</button><div class="note" id="imps"></div></details>'}
 function cp(o){return JSON.parse(JSON.stringify(o))}
 function mrg(d,o){if(o&&typeof o==='object'&&!Array.isArray(o)&&d&&typeof d==='object'){for(var k in o)d[k]=(d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))?mrg(d[k],o[k]):o[k];return d}return o===undefined?d:o}
@@ -391,7 +395,13 @@ if(AFTERREF)[150,500,1000,1800,3000,5000].forEach(function(ms){setTimeout(wake,m
  var p=document.createElement('div');p.style.cssText='position:fixed;top:0;left:0;width:0;height:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top,0px)';document.body.appendChild(p);
  function upd(){var v=(parseFloat(getComputedStyle(p).paddingTop)||0)+'px',h=document.documentElement;if(h.style.getPropertyValue('--sat')!==v)h.style.setProperty('--sat',v)}
  upd();['resize','orientationchange','pageshow','load','focus'].forEach(function(e){window.addEventListener(e,upd)});[150,500,1200,2500,5000].forEach(function(t){setTimeout(upd,t)})})();
-var CHG=['Fixed the root cause of sync not working: a device could sit on "waiting for the first response from the cloud" and never send or receive anything. The app now asks the cloud directly, keeps asking until it answers, and tells you why if it can\u2019t.','After this update, Refresh every device once. Then the bake deleted on one device will disappear from the others.'],CHGSHOWN=false;
+var DEV=false,VT=0,VTT=0;try{DEV=localStorage.getItem('bb-dev')==='1'}catch(e){}
+function verTap(){var n=Date.now();if(n-VTT>2500)VT=0;VTT=n;VT++;var h=document.getElementById('verhint'),t='';
+ if(DEV){t='Developer settings are on.';VT=0}
+ else if(VT>=10){DEV=true;try{localStorage.setItem('bb-dev','1')}catch(e){}VT=0;msg('Developer settings turned on.');render();return}
+ else if(VT>=4){t=(10-VT)+' more tap'+(10-VT===1?'':'s')+' to turn on developer settings.'}
+ if(t){msg(t);if(h)h.textContent=t}}
+var CHG=['New hidden Developer settings in Settings. Tap the version number 10 times in a row (in Settings or at the bottom of the menu) to show it. It stays on until you tap Hide.','The troubleshooting tools moved there: Refresh application, Test timer notification, Test alarm, and cloud sync status.'],CHGSHOWN=false;
 function chgSeen(v){try{if(v){localStorage.setItem('sd_chg_seen',v);return v}return localStorage.getItem('sd_chg_seen')}catch(e){return v?v:CHGSHOWN?VER:null}}
 function showChg(){if(CHGSHOWN||chgSeen()===VER||document.getElementById('chgo'))return;var host=document.querySelector('.pg');if(!host)return;CHGSHOWN=true;
  var o=document.createElement('div');o.id='chgo';o.className='chgb';o.innerHTML='<div class="lvk">What\u2019s new</div><h2 style="margin:2px 0 4px">Version '+esc(VER)+'</h2><ul>'+CHG.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul><button class="pill" id="chgx" style="width:100%;margin:14px 0 0">Got it</button>';
@@ -708,7 +718,7 @@ var REMS=null;
 window.onRemoteSet=function(set,sts,cached){
  if(!cached)SYNCED=true;if(set)REMS={run:set.run||null,sts:sts,t:Date.now()};
  var all=!!(set&&sts>STS),did=false;
- if(set&&bnum(set.av)>bnum(VER))msg('Another device is on a newer version. Open Settings and tap Refresh to update this one.');
+ if(set&&bnum(set.av)>bnum(VER))msg('Another device is on a newer version. To update this one: in Settings tap the version number 10 times, then use Refresh application.');
  if(set){var lr=S.run,rr=set.run,t=cached?'l':runTake(lr,rr);
   if(all){for(var k in set)if(k!=='run')S[k]=set[k];STS=sts;did=true}
   if(t==='r'){if(lr&&lr.rcp&&(!rr||!rr.rcp||runSig(lr)!==runSig(rr))){try{localStorage.setItem('bb-run-prev',JSON.stringify({t:Date.now(),run:lr}))}catch(e){}}
@@ -885,7 +895,7 @@ function render(){document.body.classList.toggle('out',!USER);
  var hz=document.querySelector('.hs.cur'),bx=document.querySelector('.hz');if(hz&&bx){var ra=hz.getBoundingClientRect(),rb=bx.getBoundingClientRect();bx.scrollLeft=bx.scrollLeft+(ra.left-rb.left)-(bx.clientWidth-ra.width)/2}}
 function store(t){if(t.dataset.auth||t.dataset.tool)return false;var d=t.dataset,r=run();if(t.id==='sname'){S.sn=t.value;save();return true}if(t.id==='nbake'){var nb=parseInt(t.value,10);if(nb>=1){S.bn=nb-1;save()}return true}if(t.id==='notes')r.notes=t.value;else if(d.a){r.act=r.act||{};if(t.value==='')delete r.act[d.a];else r.act[d.a]=(S.lb&&!isNaN(parseFloat(t.value))?String(wg(parseFloat(t.value))):t.value)}else if(d.f){r.f=r.f||{};r.f[d.f]=(S.tc&&['mt','rt','it'].indexOf(d.f)>=0&&!isNaN(parseFloat(t.value))?String(tf(parseFloat(t.value))):t.value)}else if(d.s){var v=parseFloat(t.value);if(!isNaN(v)&&v>=0)S[d.s]=v}else return false;save();return true}
 document.addEventListener('click',function(e){
- var t=e.target.closest('[data-k],[data-go],[data-fin],[data-rt],[data-del],[data-in],[data-out],[data-imp],[data-rl],[data-runundo],[data-rst],[data-pg],[data-ex],[data-menu],[data-th],[data-new],[data-open],[data-start],[data-esave],[data-edel],[data-ecopy],[data-copy],[data-ek],[data-et],[data-bt],[data-sub],[data-lvx],[data-stg],[data-tr],[data-phg],[data-snd],[data-over],[data-saveas],[data-incadd],[data-incdel],[data-bopen],[data-bclose],[data-pbo]');if(!t)return;var d=t.dataset;
+ var t=e.target.closest('[data-ver],[data-devoff],[data-k],[data-go],[data-fin],[data-rt],[data-del],[data-in],[data-out],[data-imp],[data-rl],[data-runundo],[data-rst],[data-pg],[data-ex],[data-menu],[data-th],[data-new],[data-open],[data-start],[data-esave],[data-edel],[data-ecopy],[data-copy],[data-ek],[data-et],[data-bt],[data-sub],[data-lvx],[data-stg],[data-tr],[data-phg],[data-snd],[data-over],[data-saveas],[data-incadd],[data-incdel],[data-bopen],[data-bclose],[data-pbo]');if(!t)return;var d=t.dataset;
  var go=function(p){PAGE=p;try{localStorage.setItem('bb-page',p==='editor'?'recipes':p)}catch(e){}closeNav();render();window.scrollTo(0,0);if(AFTERREF&&Date.now()-AFT0<15000)requestAnimationFrame(wake)};
  if(d.pg){if(PAGE==='editor'&&d.pg!=='editor'){if(EDD&&!confirm('Discard unsaved changes to this recipe?'))return;ED=null;EDD=false}if(d.pg==='bakes')setBV(false);go(d.pg);return}
  if(d.bopen){if(hasBake()){setBV(true);BTAB=null;render();window.scrollTo(0,0);tick()}return}
@@ -937,6 +947,8 @@ document.addEventListener('click',function(e){
  else if(d.out){FB.signOut();return}
  else if(d.imp){importOld();return}
  else if(d.rl){reloadApp();return}
+ else if(d.ver){verTap();return}
+ else if(d.devoff){DEV=false;VT=0;try{localStorage.removeItem('bb-dev')}catch(e){}msg('Developer settings hidden.');render();return}
  else if(d.runundo){var pv=runPrev();if(pv&&pv.run&&pv.run.rcp){S.run=pv.run;S.run.v=Math.max(+S.run.v||0,+(REMS&&REMS.run&&REMS.run.v)||0)+1;S.run.sg='';S.bn=Math.max(+S.bn||0,+S.run.bn||0);setBV(true);try{localStorage.removeItem('bb-run-prev')}catch(e){}save();msg('Bake restored.');go('bakes');return}}
  save();render();tick()});
 document.addEventListener('change',function(e){var t=e.target;
