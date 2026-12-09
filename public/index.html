@@ -158,9 +158,9 @@ function persist(){try{localStorage.setItem('bb-sts',STS);localStorage.setItem('
 function runSig(r){var c={};for(var k in r)if(k!=='mt'&&k!=='v'&&k!=='sg')c[k]=r[k];if(c.tm&&c.tm.idle)c.tm=null;return JSON.stringify(c)}
 function save(){STS=Math.max(Date.now(),STS+1);var r=S.run;if(r&&r.rcp){r.mt=STS;var sg=runSig(r);if(sg!==r.sg){r.sg=sg;r.v=(+r.v||0)+1}}persist();sched()}
 function runPrev(){try{return JSON.parse(localStorage.getItem('bb-run-prev')||'null')}catch(e){return null}}
-function runNewer(a,b){var x=+a.bn||0,y=+b.bn||0;if(x!==y)return x>y;return(+a.rs||0)>(+b.rs||0)}
+function runNewer(a,b){var x=+a.rs||0,y=+b.rs||0;if(x&&y&&x!==y)return x>y;var p=+a.bn||0,q=+b.bn||0;if(p!==q)return p>q;return false}
 function runEnded(run,mk){if(!mk||!(mk.erid||mk.ebn))return false;var rb=+run.bn||0,mb=+mk.ebn||0;
- if(run.rid&&mk.erid){if(run.rid===mk.erid)return(+run.v||0)<=(+mk.ev||0);if(rb!==mb)return mb>rb;return(+run.rs||0)<=(+mk.ers||0)}
+ if(run.rid&&mk.erid){if(run.rid===mk.erid)return(+run.v||0)<=(+mk.ev||0);var rs=+run.rs||0,ms=+mk.ers||0;if(rs&&ms)return rs<=ms;if(rb!==mb)return mb>rb;return true}
  if(rb!==mb)return mb>rb;if(+run.rs)return(+run.rs)<=(+mk.mt||0);return true}
 function runTake(lr,rr){var lH=!!(lr&&lr.rcp),rH=!!(rr&&rr.rcp);
  if(lH&&rH){if(lr.rid&&rr.rid&&lr.rid!==rr.rid)return runNewer(rr,lr)?'r':'l';
@@ -172,11 +172,12 @@ function runTake(lr,rr){var lH=!!(lr&&lr.rcp),rH=!!(rr&&rr.rcp);
 var LASTFETCH=0,SYNCED=false,SUID=null,DIRTY=false,RETRY=0,PTM=null,PUSHING=0,LASTPUSH=0;
 function lastEv(r){var m=0,k,a=r&&r.ts,b=r&&r.at;if(a)for(k in a)if(+a[k]>m)m=+a[k];if(b)for(k in b)if(+b[k]>m)m=+b[k];return m}
 function doPush(){clearTimeout(PTM);if(!(FB&&USER&&SYNCED))return;PUSHING=STS;LASTPUSH=Date.now();FB.pushSet(curSet(),STS)}
+function pushOK(set,sts,rs,rsts){if((+rsts||0)>(+sts||0))return false;return runTake(set&&set.run,rs&&rs.run)==='l'}
 function flush(){clearTimeout(stimer);doPush()}
 function newRid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
 function endRun(){var r0=S.run||{},b=Math.max(+r0.bn||0,+r0.ebn||0),has=!!r0.rcp;S.run={mt:Date.now(),ebn:b,erid:has?(r0.rid||''):(r0.erid||''),ers:has?(+r0.rs||0):(+r0.ers||0),ev:has?(+r0.v||0)+1:(+r0.ev||0)};setBV(false)}
 function $(id){return document.getElementById(id)}
-var OZ=28.3495,VER='2026-12-03 build 67';
+var OZ=28.3495,VER='2026-12-08 build 68';
 function reloadApp(){var p=[];if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(a){return Promise.all(a.map(function(x){return x.unregister()}))}));if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!=='bb-ph'}).map(function(n){return caches.delete(n)}))}));Promise.all(p).catch(function(){}).then(function(){try{sessionStorage.setItem('bb-ref','1')}catch(e){}location.replace(location.href.split('#')[0].split('?')[0]+'?r='+Date.now())})}
 var ICP={flour:'M9 3h6l-1 3c2.5 1.5 4 4 4 7 0 4-2.5 8-6 8s-6-4-6-8c0-3 1.5-5.5 4-7zM9.5 6h5M10 13h4',
 wheat:'M12 22V8M12 8C10.5 6.8 10.5 4.8 12 3c1.5 1.8 1.5 3.8 0 5zM12 12c-2.5 0-4-1.5-4-4 2.5 0 4 1.5 4 4zM12 12c2.5 0 4-1.5 4-4-2.5 0-4 1.5-4 4zM12 17c-2.5 0-4-1.5-4-4 2.5 0 4 1.5 4 4zM12 17c2.5 0 4-1.5 4-4-2.5 0-4 1.5-4 4z',
@@ -351,7 +352,7 @@ function logLines(l){var t=l.steps||{},has=function(x){return x!==''&&x!=null},q
   has(l.bf)?'Used: flour '+dm(l.bf)+', whole wheat '+dm(l.ww)+', water '+dm(l.w)+', levain '+dm(l.lv)+', salt '+dm(l.sa):'',
   q([has(l.temp)?'dough '+td(l.temp):'',has(l.rm)?'room '+td(l.rm):'']),
   q([has(l.pre)?'preheat '+td(l.pre):'',has(l.cov)?'covered '+(has(l.cm)?l.cm:'?')+' min at '+td(l.cov):'',has(l.unc)?'uncovered '+(has(l.um)?l.um:'?')+' min at '+td(l.unc):'',has(l.it)?'internal '+td(l.it):''])].filter(Boolean);
- if((l.tv===2||l.tv===3)&&l.rcp){var Dn=durNew(t,l.rcp,l.done,l.tv===3),dl=function(n){var x=Dn.filter(function(y){return y[0]===n})[0];return x&&x[1]?x[1]:''},u2=function(k,nm){return nm+' '+dm(l[k])+(l.rec&&l.rec[k]!==l[k]?' (recipe '+dm(l.rec[k])+')':'')};
+ if((l.tv===2||l.tv===3||l.tv===4)&&l.rcp){var Dn=durNew(t,l.rcp,l.done,l.tv===3,l.tv===4),dl=function(n){var x=Dn.filter(function(y){return y[0]===n})[0];return x&&x[1]?x[1]:''},u2=function(k,nm){return nm+' '+dm(l[k])+(l.rec&&l.rec[k]!==l[k]?' (recipe '+dm(l.rec[k])+')':'')};
   return ['Used: '+[u2('bf','flour'),u2('ww','whole wheat'),u2('w','water'),u2('lv','levain'),u2('sa','salt')].join(', '),
    q([has(l.mt)?'dough '+td(l.mt)+' at mix':'',has(l.rm)?'room '+td(l.rm):'',has(l.rise)?'perceived rise '+l.rise+'%':'']),
    q(Dn.filter(function(y){return y[1]&&['Covered bake','Uncovered bake'].indexOf(y[0])<0}).map(function(y){return y[0].toLowerCase()+' '+y[1]})),
@@ -367,14 +368,19 @@ function bakeDetail(l){var R=l.rcp,t=l.steps||{},nt=function(x){return '<div cla
  +(R?recipeSummary(R):oldRecipe(l)).map(nt).join('')
  +'<div class="sec">'+ic('star')+'How it turned out</div><div>'+stars(l.rating)+'</div>'+(l.notes?'<div style="margin-top:6px;font-size:14px">'+esc(l.notes)+'</div>':'<div class="note">No notes.</div>')+(l.photo?'<img data-ph="'+l.photo+'" alt="Crumb photo" style="width:100%;border-radius:10px;margin-top:8px">':'')
  +'<div class="sec">'+ic('book')+'Bake log</div>'+logLines(l).map(nt).join('')
- +(l.steps?'<details open><summary>Timeline</summary>'+LBL.filter(function(x){return t[x[0]]}).map(function(x){return nt((x[0]==='bk'&&l.tv===3?'Bulk started':x[1])+' · '+wk(t[x[0]]))}).join('')+'</details>':'')
+ +(l.steps&&l.tv===4&&R?'<details open><summary>Timeline</summary>'+logRowsNew(R,t,l.done,l.er).map(function(x){return nt(x[0]+(x[1]?' · '+x[1]:''))}).join('')+'</details>':l.steps?'<details open><summary>Timeline</summary>'+LBL.filter(function(x){return t[x[0]]}).map(function(x){return nt((x[0]==='bk'&&l.tv===3?'Bulk started':x[1])+' · '+wk(t[x[0]]))}).join('')+'</details>':'')
  +'<button class="btn s" data-del="'+l.id+'" style="margin-top:12px">Delete this bake</button>';
  return h}
 function prevList(){if(!LOG.length)return '<div class="note" style="margin:0">No finished bakes yet. When you finish a bake and save it, it is archived here.</div>';
  return '<div class="note" style="margin:0 0 10px">'+LOG.length+(LOG.length>1?' bakes':' bake')+'. Tap one for the recipe and the full bake log. Swipe left to delete.</div>'+LOG.map(function(l){var o=!!EXP[l.id];
   return '<div class="lit'+(o?' open':'')+'"><div class="sw"><button class="swd" data-swdel="'+l.id+'" aria-label="Delete bake">Delete</button><button class="lrow" data-ex="'+l.id+'" aria-expanded="'+o+'"><span class="ld">'+new Date(l.ts).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',year:'numeric'})+(l.bn||l.rn?'<small>'+esc(l.bn?'Bake #'+l.bn+' - '+(l.rn||'Untitled recipe'):l.rn)+'</small>':'')+'</span>'+stars(l.rating)+ic('chev')+'</button></div>'+(o?'<div class="lx">'+bakeDetail(l)+'</div>':'')+'</div>'}).join('')}
 function prepRun(r){r.ts=r.ts||{};if(r.st==='ferm')r.st='bake';if(!r.st)r.st=Object.keys(r.ts).length?stgOf(r.cur||'lv'):'plan';migRun(r);fixCur(r)}
-function migRun(r){var t=r.ts=r.ts||{},a=r.at=r.at||{},ks=Object.keys(t).concat(Object.keys(a)),ids=stepsFor(r.rcp).map(function(x){return x.id});
+function migSplit(r){if(!r||!r.rcp||r.sv===4)return;var t=r.ts=r.ts||{},a=r.at=r.at||{},er=r.er=r.er||{};
+ stepsFor(r.rcp).forEach(function(s){var rid=s.id;if(!isRest(rid))return;var id=rid.slice(0,-1),s0=a[id]||t[id];if(!s0)return;
+  if(t[id]){a[rid]=s0;t[rid]=t[id];if(er[id]){er[rid]=er[id];delete er[id]}t[id]=s0;a[id]=s0}
+  else if(r.cur===id&&r.tp){a[rid]=s0;t[id]=s0;a[id]=s0;r.cur=rid}});
+ r.sv=4}
+function migRun(r){migSplit(r);var t=r.ts=r.ts||{},a=r.at=r.at||{},ks=Object.keys(t).concat(Object.keys(a)),ids=stepsFor(r.rcp).map(function(x){return x.id});
  if(r.st==='ferm')r.st='bake';
  if(r.st&&r.st!=='plan'&&ks.length&&!t.tk&&!a.tk){var ev=ks.map(function(k){return +a[k]||+t[k]}).filter(Boolean);t.tk=ev.length?Math.min.apply(null,ev):Date.now()}
  if(t.ot&&!t.cl&&!a.cl){t.cl=t.ot;a.cl=a.ot||t.ot;t.ot=a.ot||t.ot}
@@ -401,7 +407,7 @@ function verTap(){var n=Date.now();if(n-VTT>2500)VT=0;VTT=n;VT++;var h=document.
  else if(VT>=10){DEV=true;try{localStorage.setItem('bb-dev','1')}catch(e){}VT=0;msg('Developer settings turned on.');render();return}
  else if(VT>=4){t=(10-VT)+' more tap'+(10-VT===1?'':'s')+' to turn on developer settings.'}
  if(t){msg(t);if(h)h.textContent=t}}
-var CHG=['New hidden Developer settings in Settings. Tap the version number 10 times in a row (in Settings or at the bottom of the menu) to show it. It stays on until you tap Hide.','The troubleshooting tools moved there: Refresh application, Test timer notification, Test alarm, and cloud sync status.'],CHGSHOWN=false;
+var CHG=['The fermentation steps now separate each task from its rest. Mix levain, Mix, Folds, Coils, Pre-shape and Final shape are quick steps, and each Rest is its own step with its own timer.','The Log is rebuilt: tasks show a time stamp, Rests show how long they ran, and Bulk, Warm proof and Cold proof show start and end.','Sync fix: an old finished-bake marker on one device can no longer wipe a newer bake on another. Saves now check the cloud first, and a bake that was replaced can be restored from the Bakes page.'],CHGSHOWN=false;
 function chgSeen(v){try{if(v){localStorage.setItem('sd_chg_seen',v);return v}return localStorage.getItem('sd_chg_seen')}catch(e){return v?v:CHGSHOWN?VER:null}}
 function showChg(){if(CHGSHOWN||chgSeen()===VER||document.getElementById('chgo'))return;var host=document.querySelector('.pg');if(!host)return;CHGSHOWN=true;
  var o=document.createElement('div');o.id='chgo';o.className='chgb';o.innerHTML='<div class="lvk">What\u2019s new</div><h2 style="margin:2px 0 4px">Version '+esc(VER)+'</h2><ul>'+CHG.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul><button class="pill" id="chgx" style="width:100%;margin:14px 0 0">Got it</button>';
@@ -507,7 +513,7 @@ function captureTools(r,R,dry){var f=r.f||{},at=r.at||{},ts=r.ts||{},er=r.er||{}
  if(!has(f.lrise))out.why.lv='Enter your levain rise (%) at the Mix step.';
  else if(!has(f.rt))out.why.lv='Enter the room temperature at the Mix step.';
  else if(!at.lv)out.why.lv='The levain step was not timed.';
- else{var pid=(R.au.on&&ts.au)?'au':'lv',U=ts[pid],mx=at.mx;
+ else{var pid=(R.au.on&&ts.au)?'au':(ts.lvr?'lvr':'lv'),U=ts[pid],mx=at.mx;
   if(!U||U<=at.lv)out.why.lv='The levain step was not completed.';
   else if(mx&&mx-U>45*6e4)out.why.lv='The levain sat a while before mixing, so its peak time is unknown.';
   else{var m=Math.round((U-at.lv)/6e4);if(m<15||m>4320)out.why.lv='The levain time looks off.';
@@ -603,6 +609,7 @@ function bakesHtml(){var h='',r=run();
  if(inBake()){var R=r.rcp;prepRun(r);var tab=BTAB||r.st;
   h+=tabsHtml(r,tab)+'<div class="bn">'+R.batch+'x batch</div>'+(tab==='plan'?planHtml(r,R):tab==='done'?doneHtml(r,R):trackHtml(r,R,tab))+'<button class="btn s" data-rst="1" style="margin:4px 0 12px">Discard this bake</button>';return h}
  h=lvlHtml();
+ var pvr=runPrev();if(pvr&&pvr.d&&pvr.run&&pvr.run.rcp&&Date.now()-pvr.t<12096e5)h+='<div class="card"><h2>'+ic('reload')+'A bake was replaced</h2><div class="note" style="margin:0 0 10px">'+esc(bakeName(pvr.run))+' was on this device, but data from another device replaced it. If that was not what you wanted, restore it.</div><button class="btn" data-runundo="1" style="margin-top:0">Restore it</button><button class="btn ghost" data-rundis="1">Dismiss</button></div>';
  if(hasBake()){prepRun(r);h+='<div class="card"><h2>'+ic('clock')+'Current bake</h2><button class="cbk" data-bopen="1"><span class="cbm"><b>'+esc(bakeName(r))+'</b><small>'+esc(bakeStat(r))+'</small></span>'+ic('chev')+'</button></div>'}
  else h+='<div class="card"><h2>'+ic('clock')+'No bake in progress</h2><div class="note" style="margin:0 0 12px">Open a recipe and tap Start bake to begin. Your current bake shows up here.</div><button class="btn" data-pg="recipes" style="margin-top:0">Go to Recipes</button></div>';
  return h+'<div class="card"><button class="pbh'+(PBO?' open':'')+'" data-pbo="1" aria-expanded="'+PBO+'"><span>'+ic('assign')+'Previous bakes'+(LOG.length?' <small>('+LOG.length+')</small>':'')+'</span>'+ic('chev')+'</button>'+(PBO?prevList():'')+'</div>'}
@@ -618,7 +625,7 @@ function grpOf(id){return id==='fn'?'done':(['pre','ld','lo','ot','cl'].indexOf(
 var SUB=null;
 function syncSt(r){if(r.st&&r.st!=='plan'&&r.cur){var g=stgOf(r.cur);if(g!==r.st){r.st=g;BTAB=null}}}
 var PHF=[['prep','Prep',['lv','au'],'jar'],['mix','Mix & folds',['mx','f','c'],'fold'],['bulk','Bulk',['bk'],'bubble'],['proof','Shape & proof',['ps','sh','wp','fr'],'loaf']],PHB=[['pre','Preheat',['pre'],'therm'],['oven','Bake',['ld','lo'],'flame'],['cool','Cool',['ot'],'snow']];
-function phOf(id,tab){var L=tab==='bake'?PHB:PHF,k=/^[fc]\d$/.test(id)?id[0]:id;for(var i=0;i<L.length;i++)if(L[i][2].indexOf(k)>=0)return i;return 0}
+function phOf(id,tab){var L=tab==='bake'?PHB:PHF,b=String(id).replace(/^(lv|mx|ps|[fc]\d)r$/,'$1'),k=/^[fc]\d$/.test(b)?b[0]:b;for(var i=0;i<L.length;i++)if(L[i][2].indexOf(k)>=0)return i;return 0}
 function fixCur(r){var ids=stepsFor(r.rcp).map(function(s){return s.id});if(ids.indexOf(r.cur)<0){var t=r.ts||{},f=ids.filter(function(i){return !t[i]})[0];r.cur=f||ids[ids.length-1]}syncSt(r)}
 function icf(n){return '<svg class="ic" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" aria-hidden="true"><path d="'+ICP[n]+'"/></svg>'}
 function lblOf(id){var x=LBL.filter(function(y){return y[0]===id})[0];return x?x[1]:id}
@@ -631,7 +638,7 @@ function tabsHtml(r,tab){return '<div class="tabs">'+[['plan','Planning'],['bake
 function transport(r){var t=r.tm,pl=t&&!t.paused;
  return '<div class="trn"><button class="ib" data-tr="prev" aria-label="Go back (undo)" title="Go back (undo)">'+icf('skipb')+'</button><button class="ib" data-tr="reset" aria-label="Restart timer" title="Restart timer">'+ic('replay')+'</button><button class="ib big" data-tr="play" aria-label="'+(pl?'Pause':'Start')+' timer" title="'+(pl?'Pause':'Start')+' timer">'+icf(pl?'pause':'play')+'</button><button class="ib" data-tr="edit" aria-label="Edit timer" title="Edit timer">'+ic('pencil')+'</button><button class="ib" data-tr="next" aria-label="Finish this step now" title="Finish this step now">'+icf('skipf')+'</button></div>'}
 function timerDisp(r){var i=tmInfo(r.tm);return '<div class="tdisp'+(i.due?' due':'')+(r.tm&&r.tm.idle?' idl':'')+'"><span id="tdisp">'+i.txt+'</span></div><div class="tlbl" id="tlbl">'+esc(i.lb)+'</div>'}
-function contLbl(id,R){var ids=stepsFor(R).map(function(x){return x.id}),lastF=null;
+function contLbl(id,R){if(isRest(id))return id==='lvr'?'Levain Complete':id==='psr'?'Bench Rest Complete':'Rest Complete';var ids=stepsFor(R).map(function(x){return x.id}),lastF=null;
  ids.forEach(function(i){if(/^[fc]\d$/.test(i))lastF=i});
  if(id===lastF)return 'Folds Complete';
  if(/^f\d$/.test(id))return 'Stretch & Fold Complete';
@@ -648,10 +655,14 @@ function contHtml(r,R){var L=contLbl(r.cur,R);if(!L)return '';var dn=!!(r.ts&&r.
 function stepPanel(r,R,c){var s=stepsFor(R).filter(function(x){return x.id===r.cur})[0],act=r.act||{},
  am=function(lb,k,rec){var a=parseFloat(act[k]),v=isNaN(a)?rec:a;return '<div class="add"><b>'+dm(v)+'</b> '+lb+'</div>'};
  return '<div class="stp"><div class="stt">'+s.h+'</div>'+(r.ts[s.id]?'<div class="note">Completed '+tm(r.ts[s.id])+'</div>':'')+body(s.id,r,R,c,am)+incHtml(s.id,R)+contHtml(r,R)+'</div>'}
-function logPanel(r,ST,R){var t=r.ts||{},A=r.at||{},rows=ST.filter(function(s){return A[s.id]||t[s.id]});
- return '<div class="card"><h2>'+ic('book')+'Log</h2>'+(rows.length?rows.map(function(s){var a0=A[s.id]||t[s.id],e0=t[s.id],D=stepTimer(s.id,R,r),v;
-  if(!e0)v='Started '+wk(a0);else if(D&&e0>a0+1000)v=wk(a0)+' → '+wk(e0)+((r.er&&r.er[s.id])?' (early)':'');else v=wk(a0);
-  return '<div class="tr"><span>'+esc(s.n)+'</span><span>'+v+'</span></div>'}).join(''):'<div class="note" style="margin:0">Steps are timestamped here as you go, with start and end times for timed steps.</div>')+'</div>'}
+function logRowsNew(R,A,T,er){A=A||{};T=T||{};er=er||{};var rows=[];
+ stepsFor(R).forEach(function(s){var id=s.id;if(id==='fn')return;var a0=A[id]||T[id],e0=T[id];if(!a0)return;var D=stepTimer(id,R,null),span=!!(e0&&A[id]&&e0>A[id]+1000),ea=er[id]?' (early)':'';
+  if(isRest(id))rows.push(['Rest '+(span?du(A[id],e0):D?hm(D.m):''),e0?(er[id]?'stopped early':''):'in progress']);
+  else if(D)rows.push([s.n,span?wk(A[id])+' → '+wk(e0)+ea:e0?wk(a0):'Started '+wk(a0)]);
+  else rows.push([s.n,wk(a0)])});
+ return rows}
+function logPanel(r,ST,R){var rows=logRowsNew(R,r.at,r.ts,r.er);
+ return '<div class="card"><h2>'+ic('book')+'Log</h2>'+(rows.length?rows.map(function(x){return '<div class="tr"><span>'+esc(x[0])+'</span><span>'+x[1]+'</span></div>'}).join(''):'<div class="note" style="margin:0">Steps are timestamped here as you go, with start and end times for timed steps.</div>')+'</div>'}
 function overview(r,R,ST,tab){var t=atm(r),order=['plan','ferm','bake','done'],past=order.indexOf(r.st)>order.indexOf(tab);
  return '<div class="note" style="text-align:center;margin:0 0 8px">'+(past?'This part of the bake is finished.':'This part of the bake has not started yet.')+'</div>'+ST.map(function(s){return '<div class="tr"><span>'+s.h+'</span><span>'+(t[s.id]?wk(t[s.id]):'—')+'</span></div>'}).join('')}
 var CHK='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
@@ -673,13 +684,14 @@ function trackHtml(r,R,tab){var c=compute(R),t=r.ts||{},ALL=stepsFor(R).filter(f
  else if(act&&fin)h+='<div class="cont"><div class="contt">Cooling Complete</div>'+pill('done')+'</div>';
  else h+='<div class="note" style="text-align:center;margin:10px 0">'+(sub==='ferm'?'Fermentation is finished.':'Baking starts once fermentation is finished.')+'</div>';
  return h+list(grp(sub),!act)+logPanel(r,ALL,R)}
-function durNew(t,R,C,v3){var ids=stepsFor(R).map(function(s){return s.id}),pv=function(id){return t[ids[ids.indexOf(id)-1]]},nx=function(id){return t[ids[ids.indexOf(id)+1]]},d=function(a,b){return a&&b?du(a,b):''};
+function durNew(t,R,C,v3,v4){var ids=stepsFor(R).map(function(s){return s.id}),pv=function(id){return t[ids[ids.indexOf(id)-1]]},nx=function(id){return t[ids[ids.indexOf(id)+1]]},d=function(a,b){return a&&b?du(a,b):''};
+ if(C&&v4)return [['Bulk',d(t.bk,C.bk)],['Bench rest',d(t.psr,C.psr)],['Warm proof',d(t.wp,C.wp)],['Cold proof',d(t.fr,C.fr)],['Covered bake',d(t.ld,C.ld)],['Uncovered bake',d(t.lo,C.lo)],['Cooling',d(t.cl,C.cl)]];
  if(C&&v3)return [['Bulk',d(t.bk,C.bk)],['Bench rest',d(t.ps,C.ps)],['Warm proof',d(t.wp,C.wp)],['Cold proof',d(t.fr,C.fr)],['Covered bake',d(t.ld,C.ld)],['Uncovered bake',d(t.lo,C.lo)],['Cooling',d(t.cl,C.cl)]];
  if(C)return [['Bulk',d(t.mx,t.bk)],['Bench rest',d(t.ps,nx('ps'))],['Warm proof',d(t.wp,nx('wp'))],['Cold proof',d(t.fr,nx('fr'))],['Covered bake',d(t.ld,nx('ld'))],['Uncovered bake',d(t.lo,nx('lo'))],['Cooling',d(t.ot,C.ot)]];
  return [['Bulk',d(pv('mx'),t.bk)],['Bench rest',d(pv('ps'),t.ps)],['Warm proof',d(pv('wp'),t.wp)],['Cold proof',d(pv('fr'),t.fr)],['Covered bake',d(pv('ld'),t.ld)],['Uncovered bake',d(pv('lo'),t.lo)],['Cooling',d(pv('ot'),t.ot)]]}
 function statRows(r,R){var C=r.ts||{},t=atm(r),f=r.f||{},ks=Object.keys(t).map(function(k){return t[k]}).concat(Object.keys(C).map(function(k){return C[k]})).filter(Boolean),fv=function(k){var v=parseFloat(f[k]);return isNaN(v)?'':v},rows=[],add=function(l,v){if(v!==''&&v!=null)rows.push([l,v])};
  if(ks.length){var a0=Math.min.apply(null,ks),a1=Math.max.apply(null,ks);add('Started',wk(a0));add('Total time',du(a0,r.st==='done'?a1:Math.max(a1,Date.now())))}
- durNew(t,R,C,!!(r.at&&r.at.tk)).forEach(function(x){add(x[0],x[1]?(x[0]==='Covered bake'?x[1]+' at '+td(R.cov.t):x[0]==='Uncovered bake'?x[1]+' at '+td(R.unc.t):x[1]):'')});
+ durNew(t,R,C,!!(r.at&&r.at.tk),r.sv===4).forEach(function(x){add(x[0],x[1]?(x[0]==='Covered bake'?x[1]+' at '+td(R.cov.t):x[0]==='Uncovered bake'?x[1]+' at '+td(R.unc.t):x[1]):'')});
  add('Dough temp',fv('mt')!==''?td(fv('mt')):'');add('Room temp',fv('rt')!==''?td(fv('rt')):'');add('Perceived rise',fv('rise')!==''?fv('rise')+'%':'');add('Internal temp',fv('it')!==''?td(fv('it')):'');return rows}
 function doneHtml(r,R){var c=compute(R),t=atm(r),cur=r.st==='done',nt=function(x){return '<div class="note">'+esc(x)+'</div>'},act=r.act||{},
  av=function(k,rec){var v=parseFloat(act[k]);return isNaN(v)?rec:v},tr=function(a,b){return '<div class="tr"><span>'+a+'</span><span>'+b+'</span></div>'},h='';
@@ -687,7 +699,7 @@ function doneHtml(r,R){var c=compute(R),t=atm(r),cur=r.st==='done',nt=function(x
  h+='<div class="card"><h2>'+ic('sliders')+'Recipe</h2><div style="font-weight:700">'+esc(R.name||'Untitled recipe')+'</div>'+recipeSummary(R).map(nt).join('')+'</div>';
  h+='<div class="card"><h2>'+ic('flour')+'Ingredients used</h2>'+tr('Bread flour',dm(av('bf',c.bf)))+tr('Whole wheat',dm(av('ww',c.ww)))+tr('Water',dm(av('w',c.w)))+tr('Levain',dm(av('lv',c.L)))+tr('Salt',dm(av('sa',c.sl)))+(R.inc||[]).map(function(i){return tr(esc(i.n||'Inclusion'),(i.a!==''&&i.a!=null?dm(i.a):'—'))}).join('')+'</div>';
  var sr=statRows(r,R);h+='<div class="card"><h2>'+ic('clock')+'Stats</h2>'+(sr.length?sr.map(function(x){return tr(x[0],x[1])}).join(''):'<div class="note" style="margin:0">Stats appear here as you work through the bake.</div>')+'</div>';
- var rows=LBL.filter(function(x){return t[x[0]]});h+='<div class="card"><h2>'+ic('book')+'Timeline</h2>'+(rows.length?rows.map(function(x){return tr(x[0]==='bk'&&r.at&&r.at.tk?'Bulk started':x[1],wk(t[x[0]]))}).join(''):'<div class="note" style="margin:0">No steps recorded yet.</div>')+'</div>';
+ var rows=LBL.filter(function(x){return t[x[0]]});if(r.sv===4){var nr=logRowsNew(R,t,r.ts,r.er);h+='<div class="card"><h2>'+ic('book')+'Timeline</h2>'+(nr.length?nr.map(function(x){return tr(esc(x[0]),x[1])}).join(''):'<div class="note" style="margin:0">No steps recorded yet.</div>')+'</div>'}else h+='<div class="card"><h2>'+ic('book')+'Timeline</h2>'+(rows.length?rows.map(function(x){return tr(x[0]==='bk'&&r.at&&r.at.tk?'Bulk started':x[1],wk(t[x[0]]))}).join(''):'<div class="note" style="margin:0">No steps recorded yet.</div>')+'</div>';
  h+='<div class="card"><h2>'+ic('star')+'How it turned out</h2>'+(cur?body('fn',r,R,c,function(){return ''})+'<button class="btn" data-fin="1">Save bake</button>':'<div class="note" style="margin:0">Rating, photo and notes show up here once you reach the end of the bake.</div>')+'</div>';
  return h}
 function planHtml(r,R){var orig=R.id&&RCP.filter(function(x){return String(x.id)===String(R.id)})[0];
@@ -721,7 +733,7 @@ window.onRemoteSet=function(set,sts,cached){
  if(set&&bnum(set.av)>bnum(VER))msg('Another device is on a newer version. To update this one: in Settings tap the version number 10 times, then use Refresh application.');
  if(set){var lr=S.run,rr=set.run,t=cached?'l':runTake(lr,rr);
   if(all){for(var k in set)if(k!=='run')S[k]=set[k];STS=sts;did=true}
-  if(t==='r'){if(lr&&lr.rcp&&(!rr||!rr.rcp||runSig(lr)!==runSig(rr))){try{localStorage.setItem('bb-run-prev',JSON.stringify({t:Date.now(),run:lr}))}catch(e){}}
+  if(t==='r'){if(lr&&lr.rcp&&(!rr||!rr.rcp||runSig(lr)!==runSig(rr))){var odd=rr&&rr.rcp?(rr.rid!==lr.rid):!!(rr&&rr.erid&&lr.rid&&rr.erid!==lr.rid);try{localStorage.setItem('bb-run-prev',JSON.stringify({t:Date.now(),run:lr,d:odd?1:0}))}catch(e){}}
    S.run=JSON.parse(JSON.stringify(rr||{mt:Date.now()}));S.bn=Math.max(+S.bn||0,+(S.run&&S.run.bn)||0);did=true}
   else if(lr&&lr.rcp)S.bn=Math.max(+S.bn||0,+lr.bn||0);
   if(did)persist();
@@ -729,6 +741,7 @@ window.onRemoteSet=function(set,sts,cached){
  if(did&&!busy())render();
  if(!all&&!cached&&STS>(sts||0)&&FB&&USER){DIRTY=true;doPush()}};
 var SYN={t:0,err:'',fe:''};
+window.onPushBlocked=function(set,sts){PUSHING=0;DIRTY=false;window.onRemoteSet(set,sts,false)};
 window.onFetchDone=function(e){SYN.fe=e?String(e.code||e.message||e):'';if(PAGE==='settings'&&!busy())render()};
 window.onPushDone=function(e){SYN.t=Date.now();SYN.err=e?String(e.code||e.message||e):'';
  if(e){RETRY++;clearTimeout(PTM);PTM=setTimeout(doPush,Math.min(30000,2000*Math.pow(2,RETRY-1)))}else{RETRY=0;if(PUSHING===STS)DIRTY=false}
@@ -761,28 +774,32 @@ function chips(arr,cur,key,fmt){return '<div class="row">'+arr.map(function(v){r
 function compute(R){var n=R.batch,F=R.fpl*n,ww=Math.round(F*R.ww/100),bf=F-ww,w=Math.round(F*R.hyd/100),L=Math.round(F*R.lev/100),sl=Math.round(F*R.salt/100),tot=F+w+L+sl;return {n:n,F:F,ww:ww,bf:bf,w:w,L:L,sl:sl,tot:tot,per:Math.round(tot/n)}}
 function run(){return S.run||(S.run={})}
 var LBL=[['tk','Tracker started'],['lv','Levain fed'],['au','Autolyse'],['mx','Mixed'],['f1','Fold 1'],['f2','Fold 2'],['f3','Fold 3'],['c1','Coil 1'],['c2','Coil 2'],['c3','Coil 3'],['bk','Shape ready'],['ps','Pre-shaped'],['sh','Shaped'],['wp','Warm proof'],['fr','Cold proof'],['pre','Preheat'],['ld','Loaded'],['lo','Remove lid'],['ot','Out'],['cl','Cooling']];
-function stepsFor(R){var a=[{id:'tk',n:'Start',h:'Start Fermentation Tracker'},{id:'lv',n:'Levain',h:'Levain'}],i;
+function stepsFor(R){var a=[{id:'tk',n:'Start',h:'Start Fermentation Tracker'},{id:'lv',n:'Mix levain',h:'Mix levain'}],i,g=+R.gap>0,F=[],rs=function(id){a.push({id:id,n:'Rest',h:'Rest'})};
+ if(effPeak(R)>0)rs('lvr');
  if(R.au.on)a.push({id:'au',n:'Autolyse',h:'Autolyse'});
  a.push({id:'mx',n:'Mix',h:'Mix'});
- for(i=1;i<=(R.sf.on?R.sf.n:0);i++)a.push({id:'f'+i,n:'Fold '+i,h:'Fold '+i+' · stretch & fold'});
- for(i=1;i<=(R.cf.on?R.cf.n:0);i++)a.push({id:'c'+i,n:'Coil '+i,h:'Fold '+((R.sf.on?R.sf.n:0)+i)+' · coil fold'});
+ for(i=1;i<=(R.sf.on?R.sf.n:0);i++)F.push({id:'f'+i,n:'Fold '+i,h:'Fold '+i+' · stretch & fold'});
+ for(i=1;i<=(R.cf.on?R.cf.n:0);i++)F.push({id:'c'+i,n:'Coil '+i,h:'Fold '+((R.sf.on?R.sf.n:0)+i)+' · coil fold'});
+ if(g&&F.length)rs('mxr');
+ F.forEach(function(x,k){a.push(x);if(g&&k<F.length-1)rs(x.id+'r')});
  a.push({id:'bk',n:'Bulk',h:'Bulk ferment'});
- if(R.ps.on)a.push({id:'ps',n:'Pre-shape',h:'Pre-shape · bench rest'});
- a.push({id:'sh',n:'Shape',h:'Shape'});
+ if(R.ps.on){a.push({id:'ps',n:'Pre-shape',h:'Pre-shape'});if(+R.ps.min>0)rs('psr')}
+ a.push({id:'sh',n:'Final shape',h:'Final shape'});
  if(R.wp.on)a.push({id:'wp',n:'Warm proof',h:'Warm proof'});
  if(R.cp.on)a.push({id:'fr',n:'Cold proof',h:'Cold proof'});
  a.push({id:'pre',n:'Preheat',h:'Preheat'},{id:'ld',n:'Load',h:'Score and load'},{id:'lo',n:'Remove lid',h:'Remove lid'},{id:'ot',n:'Out',h:'Remove from oven'},{id:'cl',n:'Cool',h:'Cool'},{id:'fn',n:'Finish',h:'Finish'});return a}
+function isRest(id){return /^(lv|mx|ps|[fc]\d)r$/.test(id||'')}
 function curIds(){return hasBake()?stepsFor(run().rcp).map(function(s){return s.id}):[]}
 function btnLbl(id){if(/^f\d$/.test(id))return 'Fold done';if(/^c\d$/.test(id))return 'Coil done';return {lv:'Levain fed',au:'Autolyse started',mx:'Mixed',bk:'Ready to shape',ps:'Pre-shaped',sh:'Shaped',wp:'Proof started',fr:'In the fridge',pre:'Oven preheating',ld:'Loaded',lo:'Remove lid',ot:'Out of the oven'}[id]||'Done'}
 function foldName(id){return (id[0]==='f'?'Stretch & fold #':'Coil fold #')+id[1]}
 function hm(m){m=Math.round(m);if(m<60)return m+' min';var h=Math.floor(m/60),r=m%60;return h+' h'+(r?' '+r+' min':'')}
-function stepTimer(id,R,r){var t=r.ts||{},ids=stepsFor(R).map(function(s){return s.id}),nx=ids[ids.indexOf(id)+1],isF=function(x){return /^[fc]\d$/.test(x||'')},m=0,l='';
- if(id==='lv'){m=effPeak(R)*60;l='Time to peak'}
+function stepTimer(id,R,r){var m=0,l='';
+ if(id==='lvr'){m=effPeak(R)*60;l='Time to peak'}
  else if(id==='au'){m=+R.au.min;l='Autolyse'}
- else if(id==='mx'){if(isF(nx)&&+R.gap>0){m=+R.gap;l='Rest until first fold'}}
- else if(isF(id)){if(isF(nx)&&+R.gap>0){m=+R.gap;l='Rest until next fold'}}
+ else if(id==='mxr'){m=+R.gap;l='Rest until first fold'}
+ else if(/^[fc]\dr$/.test(id)){m=+R.gap;l='Rest until next fold'}
  else if(id==='bk'){var bh=effBulk(R);if(bh>0){m=Math.round(bh*60);l='Bulk ferment'}}
- else if(id==='ps'){m=+R.ps.min;l='Bench rest'}
+ else if(id==='psr'){m=+R.ps.min;l='Bench rest'}
  else if(id==='wp'){m=Math.round(R.wp.h*60);l='Warm proof'}
  else if(id==='fr'){m=Math.round(R.cp.h*60);l='Cold proof'}
  else if(id==='pre'){m=+R.pre.m;l='Preheat'}
@@ -860,20 +877,25 @@ function checkDone(){var r=S.run;if(!r||!r.rcp||!r.tm||r.tm.paused||r.tm.idle||!
 function prevStep(){var r=run(),ids=curIds(),i=ids.indexOf(r.cur),t=r.ts=r.ts||{},a=r.at=r.at||{};
  if(r.tp||a[r.cur]||t[r.cur]){if(!confirm('Undo this step? Its log entry is cleared.'))return;delete a[r.cur];delete t[r.cur];if(r.er)delete r.er[r.cur];arrive(r);return}
  if(i<=0)return;var p=ids[i-1];if(!confirm('Go back to the previous step? Its log entry is cleared.'))return;delete t[p];delete a[p];if(r.er)delete r.er[p];r.cur=p;SUB=null;syncSt(r);arrive(r)}
-function finish(){var r=run(),R=cp(r.rcp),a=r.act||{},f=r.f||{},t=r.ts||{},A=atm(r),c=compute(R),N=function(x){var v=parseFloat(x);return isNaN(v)?'':v},u=function(k,rec){var v=parseFloat(a[k]);return isNaN(v)?rec:v};
- var rec={bf:c.bf,ww:c.ww,w:c.w,lv:c.L,sa:c.sl},e={id:Date.now(),ts:A.mx||A.au||A.lv||Date.now(),hyd:R.hyd,n:R.batch,auto:R.au.on?R.au.min:0,fridge:R.cp.on?R.cp.h:0,bf:u('bf',rec.bf),ww:u('ww',rec.ww),w:u('w',rec.w),lv:u('lv',rec.lv),sa:u('sa',rec.sa),rec:rec,mt:N(f.mt),rm:N(f.rt),rise:N(f.rise),it:N(f.it),pre:R.pre.t,cov:R.cov.t,unc:R.unc.t,cm:R.cov.m,um:R.unc.m,steps:A,done:t,rating:r.rating||3,rd:r.rating?1:0,photo:r.ph||'',notes:(r.notes||'').trim(),rid:R.id||'',rn:R.name||'',bn:r.bn||0,rcp:R,er:r.er||{},tv:(r.at&&r.at.tk)?3:2};
+function finish(){migSplit(run());var r=run(),R=cp(r.rcp),a=r.act||{},f=r.f||{},t=r.ts||{},A=atm(r),c=compute(R),N=function(x){var v=parseFloat(x);return isNaN(v)?'':v},u=function(k,rec){var v=parseFloat(a[k]);return isNaN(v)?rec:v};
+ var rec={bf:c.bf,ww:c.ww,w:c.w,lv:c.L,sa:c.sl},e={id:Date.now(),ts:A.mx||A.au||A.lv||Date.now(),hyd:R.hyd,n:R.batch,auto:R.au.on?R.au.min:0,fridge:R.cp.on?R.cp.h:0,bf:u('bf',rec.bf),ww:u('ww',rec.ww),w:u('w',rec.w),lv:u('lv',rec.lv),sa:u('sa',rec.sa),rec:rec,mt:N(f.mt),rm:N(f.rt),rise:N(f.rise),it:N(f.it),pre:R.pre.t,cov:R.cov.t,unc:R.unc.t,cm:R.cov.m,um:R.unc.m,steps:A,done:t,rating:r.rating||3,rd:r.rating?1:0,photo:r.ph||'',notes:(r.notes||'').trim(),rid:R.id||'',rn:R.name||'',bn:r.bn||0,rcp:R,er:r.er||{},tv:r.sv===4?4:(r.at&&r.at.tk)?3:2};
  captureTools(r,R);LOG.unshift(e);LOG.sort(function(a,b){return b.ts-a.ts});endRun()}
+function restBody(id,R,r){var D=stepTimer(id,R,r),t=D?' for '+hm(D.m):'',b=id.slice(0,-1);
+ if(b==='lv')return '<p>Keep the levain at about '+td(68)+t+'. Use it once it is domed and floats.</p>';
+ if(b==='ps')return '<p>Bench rest, uncovered'+t+'.</p>';
+ return '<p>Cover the dough and let it rest'+t+(b==='mx'?' before the first fold':' before the next fold')+'.</p>'}
 function body(id,r,R,c,am){var f=r.f||{},fi=function(k,lb){return '<div class="lbl">'+(k==='rise'||k==='lrise'?'':ic('therm'))+lb+'</div><input type="number" inputmode="decimal" step="any" data-f="'+k+'" value="'+esc(f[k]!=null&&f[k]!==''&&(k==='mt'||k==='rt'||k==='it')?tv(parseFloat(f[k])):f[k]!=null?f[k]:'')+'">'},
- T=stepTimer(id,R,r),nt='',LP=levainPlan(R,c),fm=/^f(\d)$/.exec(id),cm=/^c(\d)$/.exec(id);
+ T=stepTimer(id,R,r),HR=stepsFor(R).some(function(s){return s.id===id+'r'}),nt='',LP=levainPlan(R,c),fm=/^f(\d)$/.exec(id),cm=/^c(\d)$/.exec(id);
  if(fm)return '<p>Wet your hands and do a stretch and fold ('+fm[1]+' of '+R.sf.n+').</p>'+nt;
- if(cm)return '<p>Wet your hands and do a coil fold ('+cm[1]+' of '+R.cf.n+').'+(T?'':' Then hands off.')+'</p>'+nt;
+ if(cm)return '<p>Wet your hands and do a coil fold ('+cm[1]+' of '+R.cf.n+').'+(HR?'':' Then hands off.')+'</p>'+nt;
+ if(isRest(id))return restBody(id,R,r);
  switch(id){
  case 'tk':return '<p>Start the tracker when you are ready to begin this bake. Continue records the start time.</p>';
- case 'lv':return '<p>Mix '+esc(SN()||'your starter')+' with flour and water at the '+esc(R.lv.ratio)+' ratio at about '+td(68)+(effPeak(R)>0?' for '+hm(effPeak(R)*60):'')+'. Use it once it is domed and floats.</p><div class="levain"><span class="big">'+dm(LP.st)+'</span> starter &nbsp; <span class="big">'+dm(LP.w)+'</span> water &nbsp; <span class="big">'+dm(LP.f)+'</span> flour &nbsp;= <b>'+dm(LP.tot)+'</b></div>'+nt;
+ case 'lv':return '<p>Mix '+esc(SN()||'your starter')+' with flour and water at the '+esc(R.lv.ratio)+' ratio at about '+td(68)+'. Continue logs the time. The rest comes next.</p><div class="levain"><span class="big">'+dm(LP.st)+'</span> starter &nbsp; <span class="big">'+dm(LP.w)+'</span> water &nbsp; <span class="big">'+dm(LP.f)+'</span> flour &nbsp;= <b>'+dm(LP.tot)+'</b></div>'+nt;
  case 'au':return '<p>Flour and water only, mixed until no dry flour. Cover, '+R.au.min+' min at room temp.</p>'+am('Bread flour','bf',c.bf)+am('Whole wheat','ww',c.ww)+am('Water','w',c.w)+'';
  case 'mx':return '<p>Add levain and salt. Mix with spoon until combined, then fully incorporate with a wet hand for 1-2 minutes.</p>'+am('Levain','lv',c.L)+am('Bread flour'+(R.au.on?' (from autolyse)':''),'bf',c.bf)+(c.ww>0?am('Whole wheat'+(R.au.on?' (from autolyse)':''),'ww',c.ww):'')+am('Water'+(R.au.on?' (from autolyse)':''),'w',c.w)+am('Kosher salt','sa',c.sl)+'<div class="lbl" style="margin-top:10px">'+ic('bubble')+'Levain at mixing (feeds your peak predictor)</div>'+fi('lrise','Levain rise at peak (%)')+'<div class="g2"><div>'+fi('mt','Dough temp ('+tu()+')')+'</div><div>'+fi('rt','Room temp ('+tu()+')')+'</div></div>'+nt;
  case 'bk':return '<p>Let the dough rise. Shape when it looks ready.'+((effBulk(R)>0||+R.bulk.rise>0)?' Target: '+[effBulk(R)>0?hm(effBulk(R)*60):'',+R.bulk.rise>0?'about '+R.bulk.rise+'% rise':''].filter(Boolean).join(', ')+'.':'')+(atm(r).mx?' Mixed '+tm(atm(r).mx)+', '+du(atm(r).mx,Date.now())+' ago.':'')+'</p>'+fi('rise','Perceived rise (%)');
- case 'ps':return '<p>Divide into '+c.n+' × '+dm(c.per)+', pre-shape into rounds, seam down, and bench rest '+R.ps.min+' min uncovered.</p>'+fi('rise','Bulk rise when you shaped (%)')+nt;
+ case 'ps':return '<p>Divide into '+c.n+' × '+dm(c.per)+', pre-shape into rounds, seam down.</p>'+fi('rise','Bulk rise when you shaped (%)')+nt;
  case 'sh':return '<p>'+(R.ps.on?'':'Divide into '+c.n+' × '+dm(c.per)+'. ')+'Final shape as a batard: drag it toward you on an unfloured bench to build tension. Seam up in a '+dm(750)+' banneton dusted with rice flour. Cover.</p>'+(R.ps.on?'':fi('rise','Bulk rise when you shaped (%)'));
  case 'wp':return '<p>Warm proof at '+td(R.wp.t)+' for '+hm(R.wp.h*60)+'.</p>'+nt;
  case 'fr':return '<p>Cold proof in the fridge at '+td(R.cp.t)+' for '+hm(R.cp.h*60)+'. Bake straight from cold.</p><div class="note">Bake around '+tm(r.tm&&r.tm.end?r.tm.end:Date.now()+R.cp.h*3600000)+'.</div>'+nt;
@@ -895,7 +917,7 @@ function render(){document.body.classList.toggle('out',!USER);
  var hz=document.querySelector('.hs.cur'),bx=document.querySelector('.hz');if(hz&&bx){var ra=hz.getBoundingClientRect(),rb=bx.getBoundingClientRect();bx.scrollLeft=bx.scrollLeft+(ra.left-rb.left)-(bx.clientWidth-ra.width)/2}}
 function store(t){if(t.dataset.auth||t.dataset.tool)return false;var d=t.dataset,r=run();if(t.id==='sname'){S.sn=t.value;save();return true}if(t.id==='nbake'){var nb=parseInt(t.value,10);if(nb>=1){S.bn=nb-1;save()}return true}if(t.id==='notes')r.notes=t.value;else if(d.a){r.act=r.act||{};if(t.value==='')delete r.act[d.a];else r.act[d.a]=(S.lb&&!isNaN(parseFloat(t.value))?String(wg(parseFloat(t.value))):t.value)}else if(d.f){r.f=r.f||{};r.f[d.f]=(S.tc&&['mt','rt','it'].indexOf(d.f)>=0&&!isNaN(parseFloat(t.value))?String(tf(parseFloat(t.value))):t.value)}else if(d.s){var v=parseFloat(t.value);if(!isNaN(v)&&v>=0)S[d.s]=v}else return false;save();return true}
 document.addEventListener('click',function(e){
- var t=e.target.closest('[data-ver],[data-devoff],[data-k],[data-go],[data-fin],[data-rt],[data-del],[data-in],[data-out],[data-imp],[data-rl],[data-runundo],[data-rst],[data-pg],[data-ex],[data-menu],[data-th],[data-new],[data-open],[data-start],[data-esave],[data-edel],[data-ecopy],[data-copy],[data-ek],[data-et],[data-bt],[data-sub],[data-lvx],[data-stg],[data-tr],[data-phg],[data-snd],[data-over],[data-saveas],[data-incadd],[data-incdel],[data-bopen],[data-bclose],[data-pbo]');if(!t)return;var d=t.dataset;
+ var t=e.target.closest('[data-ver],[data-devoff],[data-k],[data-go],[data-fin],[data-rt],[data-del],[data-in],[data-out],[data-imp],[data-rl],[data-runundo],[data-rundis],[data-rst],[data-pg],[data-ex],[data-menu],[data-th],[data-new],[data-open],[data-start],[data-esave],[data-edel],[data-ecopy],[data-copy],[data-ek],[data-et],[data-bt],[data-sub],[data-lvx],[data-stg],[data-tr],[data-phg],[data-snd],[data-over],[data-saveas],[data-incadd],[data-incdel],[data-bopen],[data-bclose],[data-pbo]');if(!t)return;var d=t.dataset;
  var go=function(p){PAGE=p;try{localStorage.setItem('bb-page',p==='editor'?'recipes':p)}catch(e){}closeNav();render();window.scrollTo(0,0);if(AFTERREF&&Date.now()-AFT0<15000)requestAnimationFrame(wake)};
  if(d.pg){if(PAGE==='editor'&&d.pg!=='editor'){if(EDD&&!confirm('Discard unsaved changes to this recipe?'))return;ED=null;EDD=false}if(d.pg==='bakes')setBV(false);go(d.pg);return}
  if(d.bopen){if(hasBake()){setBV(true);BTAB=null;render();window.scrollTo(0,0);tick()}return}
@@ -922,7 +944,7 @@ document.addEventListener('click',function(e){
   var R1=cp(ED);R1.name=R1.name.trim();R1.id=R1.id||Date.now();R1.ts=Date.now();RCP=RCP.filter(function(x){return String(x.id)!==String(R1.id)});RCP.unshift(R1);persist();if(FB)FB.pushRecipe(R1);ED=null;EDD=false;go('recipes');return}
  if(d.edel&&ED){if(!confirm('Delete this recipe? Past bakes keep their own copy of it.'))return;var id0=ED.id;RCP=RCP.filter(function(x){return String(x.id)!==String(id0)});persist();if(FB&&id0)FB.delRecipe(id0);ED=null;EDD=false;go('recipes');return}
  if(d.start&&ED){if(hasBake()&&!confirm('A bake is already in progress. Replace it with this recipe?'))return;
-  var R0=cp(ED);if(!String(R0.name).trim())R0.name='Untitled recipe';S.bn=(+S.bn||0)+1;S.run={rcp:R0,st:'plan',cur:'tk',ts:{},bn:S.bn,rid:newRid(),rs:Date.now()};ED=null;EDD=false;BTAB='plan';setBV(true);save();go('bakes');tick();return}
+  var R0=cp(ED);if(!String(R0.name).trim())R0.name='Untitled recipe';S.bn=(+S.bn||0)+1;S.run={rcp:R0,st:'plan',cur:'tk',ts:{},bn:S.bn,rid:newRid(),rs:Date.now(),sv:4};ED=null;EDD=false;BTAB='plan';setBV(true);save();go('bakes');tick();return}
  if((d.go||d.fin||d.rt||d.rst||d.tr||d.stg||d.phg!=null)&&!hasBake())return;
  if(d.stg){setStage(run(),d.stg);save();render();window.scrollTo(0,0);tick();return}
  if(d.phg!=null){var r3=run(),tb=BTAB||r3.st,t3=r3.ts||{},S3=stepsFor(r3.rcp).filter(function(s){return grpOf(s.id)===tb&&phOf(s.id,tb)===+d.phg}),tg=S3.filter(function(s){return !t3[s.id]})[0]||S3[0];if(tg&&tg.id!==r3.cur){r3.cur=tg.id;syncSt(r3);arrive(r3)}save();render();return}
@@ -949,7 +971,8 @@ document.addEventListener('click',function(e){
  else if(d.rl){reloadApp();return}
  else if(d.ver){verTap();return}
  else if(d.devoff){DEV=false;VT=0;try{localStorage.removeItem('bb-dev')}catch(e){}msg('Developer settings hidden.');render();return}
- else if(d.runundo){var pv=runPrev();if(pv&&pv.run&&pv.run.rcp){S.run=pv.run;S.run.v=Math.max(+S.run.v||0,+(REMS&&REMS.run&&REMS.run.v)||0)+1;S.run.sg='';S.bn=Math.max(+S.bn||0,+S.run.bn||0);setBV(true);try{localStorage.removeItem('bb-run-prev')}catch(e){}save();msg('Bake restored.');go('bakes');return}}
+ else if(d.rundis){try{localStorage.removeItem('bb-run-prev')}catch(e){}render();return}
+ else if(d.runundo){var pv=runPrev();if(pv&&pv.run&&pv.run.rcp){if(hasBake()&&!confirm('Replace the bake on this device with the restored one?'))return;var rm=(REMS&&REMS.run)||{};S.run=pv.run;S.run.v=Math.max(+S.run.v||0,+rm.v||0,+rm.ev||0)+1;S.run.rs=Math.max(+S.run.rs||0,+rm.rs||0,+rm.ers||0)+1;S.run.sg='';S.bn=Math.max(+S.bn||0,+S.run.bn||0);setBV(true);try{localStorage.removeItem('bb-run-prev')}catch(e){}save();msg('Bake restored.');go('bakes');return}}
  save();render();tick()});
 document.addEventListener('change',function(e){var t=e.target;
  if(t.id==='photo'){upPhoto(t.files&&t.files[0]);return}
@@ -993,7 +1016,7 @@ function delToolRow(id,r){var p=String(id).split(':'),k=p[0],i=p[1];if(!confirm(
  S.tools[k]=tlog(k).filter(function(o){return String(o.id)!==String(i)});open=null;save();render()}
 function startRow(id,r){var rr=RCP.filter(function(x){return String(x.id)===String(id)})[0];if(!rr){if(r)setX(r,0,true);open=null;return}
  if(hasBake()&&!confirm('A bake is already in progress. Replace it with this recipe?')){if(r)setX(r,0,true);open=null;return}
- var R0=normRecipe(cp(rr));if(!String(R0.name).trim())R0.name='Untitled recipe';S.bn=(+S.bn||0)+1;S.run={rcp:R0,st:'plan',cur:'tk',ts:{},bn:S.bn,rid:newRid(),rs:Date.now()};ED=null;EDD=false;BTAB='plan';setBV(true);open=null;save();
+ var R0=normRecipe(cp(rr));if(!String(R0.name).trim())R0.name='Untitled recipe';S.bn=(+S.bn||0)+1;S.run={rcp:R0,st:'plan',cur:'tk',ts:{},bn:S.bn,rid:newRid(),rs:Date.now(),sv:4};ED=null;EDD=false;BTAB='plan';setBV(true);open=null;save();
  PAGE='bakes';try{localStorage.setItem('bb-page','bakes')}catch(e){}closeNav();render();window.scrollTo(0,0);tick()}
 document.addEventListener('pointerdown',function(e){var r=e.target.closest('.sw>.lrow,.sw>.rr');
  if(!r){if(!e.target.closest('.swd,.sws'))closeOpen();row=null;return}
@@ -1036,7 +1059,7 @@ $('mb').innerHTML=ic('menu');applyTheme();render();init();
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import{getAuth,GoogleAuthProvider,signInWithRedirect,getRedirectResult,onAuthStateChanged,signOut,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail,updateProfile}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import{initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,setDoc,getDoc,getDocFromServer,deleteDoc,collection,onSnapshot}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import{initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,setDoc,getDoc,getDocFromServer,deleteDoc,collection,onSnapshot,runTransaction}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import{firebaseConfig}from"./firebase-config.js";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
 let uid=null,un=[];const cl=x=>JSON.parse(JSON.stringify(x)),er=e=>console.error(e);
@@ -1044,7 +1067,9 @@ const X={signIn:()=>{const p=new GoogleAuthProvider();p.setCustomParameters({pro
  emailIn:(e,p)=>signInWithEmailAndPassword(auth,e,p),
  emailUp:async(n,e,p)=>{const c=await createUserWithEmailAndPassword(auth,e,p);if(n){try{await updateProfile(c.user,{displayName:n});window.onUser(auth.currentUser,X)}catch(x){er(x)}}return c},
  reset:e=>sendPasswordResetEmail(auth,e),
- pushSet:(set,sts)=>{if(uid)setDoc(doc(db,'users',uid),{set:cl(set),sts}).then(()=>{window.onPushDone&&window.onPushDone(null)}).catch(e=>{er(e);window.onPushDone&&window.onPushDone(e)})},
+ pushSet:(set,sts)=>{if(!uid)return;const ref=doc(db,'users',uid);let blocked=null;
+  runTransaction(db,async tx=>{blocked=null;const s=await tx.get(ref),d=s.exists()?s.data():null;if(d&&d.set&&!window.pushOK(set,sts,d.set,d.sts||0)){blocked=d;return}tx.set(ref,{set:cl(set),sts})})
+  .then(()=>{if(blocked){window.onPushBlocked&&window.onPushBlocked(blocked.set,blocked.sts||0)}else{window.onPushDone&&window.onPushDone(null)}}).catch(e=>{er(e);window.onPushDone&&window.onPushDone(e)})},
  fetchNow:()=>{if(!uid)return;getDocFromServer(doc(db,'users',uid)).then(s=>{const d=s.exists()?s.data():{};window.onRemoteSet(d.set||null,d.sts||0,false);window.onFetchDone&&window.onFetchDone(null)}).catch(e=>{window.onFetchDone&&window.onFetchDone(e)})},
  pushBake:e=>{if(uid)setDoc(doc(db,'users',uid,'bakes',String(e.id)),cl(e)).catch(er)},
  delBake:id=>{if(uid)deleteDoc(doc(db,'users',uid,'bakes',String(id))).catch(er)},
