@@ -158,12 +158,14 @@ function persist(){try{localStorage.setItem('bb-sts',STS);localStorage.setItem('
 function runSig(r){var c={};for(var k in r)if(k!=='mt'&&k!=='v'&&k!=='sg')c[k]=r[k];if(c.tm&&c.tm.idle)c.tm=null;return JSON.stringify(c)}
 function save(){STS=Math.max(Date.now(),STS+1);var r=S.run;if(r&&r.rcp){r.mt=STS;var sg=runSig(r);if(sg!==r.sg){r.sg=sg;r.v=(+r.v||0)+1}}persist();sched()}
 function runPrev(){try{return JSON.parse(localStorage.getItem('bb-run-prev')||'null')}catch(e){return null}}
-function runNewer(a,b){var x=+a.rs||0,y=+b.rs||0;if(x&&y&&x!==y)return x>y;var p=+a.bn||0,q=+b.bn||0;if(p!==q)return p>q;return false}
+function runNewer(a,b){var x=+a.rs||0,y=+b.rs||0;if(x!==y){if(x&&y)return x>y;return !!x}var p=+a.bn||0,q=+b.bn||0;if(p!==q)return p>q;return false}
 function runEnded(run,mk){if(!mk||!(mk.erid||mk.ebn))return false;var rb=+run.bn||0,mb=+mk.ebn||0;
- if(run.rid&&mk.erid){if(run.rid===mk.erid)return(+run.v||0)<=(+mk.ev||0);var rs=+run.rs||0,ms=+mk.ers||0;if(rs&&ms)return rs<=ms;if(rb!==mb)return mb>rb;return true}
+ if(run.rid&&mk.erid){if(run.rid===mk.erid)return(+run.v||0)<=(+mk.ev||0);var rs=+run.rs||0,ms=+mk.ers||0;if(rs&&ms)return rs<=ms;if(rs)return false;if(rb!==mb)return mb>rb;return true}
+ if(run.rid&&+run.rs&&!mk.erid)return false;
  if(rb!==mb)return mb>rb;if(+run.rs)return(+run.rs)<=(+mk.mt||0);return true}
 function runTake(lr,rr){var lH=!!(lr&&lr.rcp),rH=!!(rr&&rr.rcp);
  if(lH&&rH){if(lr.rid&&rr.rid&&lr.rid!==rr.rid)return runNewer(rr,lr)?'r':'l';
+  if(lr.rid&&+lr.rs&&!rr.rid)return 'l';if(rr.rid&&+rr.rs&&!lr.rid)return 'r';
   if(!(lr.rid&&rr.rid)){var lb=+lr.bn||0,rb=+rr.bn||0;if(lb!==rb)return rb>lb?'r':'l'}
   var lv=+lr.v||0,rv=+rr.v||0;if(rv!==lv)return rv>lv?'r':'l';return lastEv(rr)>lastEv(lr)?'r':'l'}
  if(lH)return runEnded(lr,rr)?'r':'l';
@@ -177,7 +179,7 @@ function flush(){clearTimeout(stimer);doPush()}
 function newRid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
 function endRun(){var r0=S.run||{},b=Math.max(+r0.bn||0,+r0.ebn||0),has=!!r0.rcp;S.run={mt:Date.now(),ebn:b,erid:has?(r0.rid||''):(r0.erid||''),ers:has?(+r0.rs||0):(+r0.ers||0),ev:has?(+r0.v||0)+1:(+r0.ev||0)};setBV(false)}
 function $(id){return document.getElementById(id)}
-var OZ=28.3495,VER='2026-12-08 build 68';
+var OZ=28.3495,VER='2026-12-09 build 69';
 function reloadApp(){var p=[];if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(a){return Promise.all(a.map(function(x){return x.unregister()}))}));if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!=='bb-ph'}).map(function(n){return caches.delete(n)}))}));Promise.all(p).catch(function(){}).then(function(){try{sessionStorage.setItem('bb-ref','1')}catch(e){}location.replace(location.href.split('#')[0].split('?')[0]+'?r='+Date.now())})}
 var ICP={flour:'M9 3h6l-1 3c2.5 1.5 4 4 4 7 0 4-2.5 8-6 8s-6-4-6-8c0-3 1.5-5.5 4-7zM9.5 6h5M10 13h4',
 wheat:'M12 22V8M12 8C10.5 6.8 10.5 4.8 12 3c1.5 1.8 1.5 3.8 0 5zM12 12c-2.5 0-4-1.5-4-4 2.5 0 4 1.5 4 4zM12 12c2.5 0 4-1.5 4-4-2.5 0-4 1.5-4 4zM12 17c-2.5 0-4-1.5-4-4 2.5 0 4 1.5 4 4zM12 17c2.5 0 4-1.5 4-4-2.5 0-4 1.5-4 4z',
@@ -407,7 +409,7 @@ function verTap(){var n=Date.now();if(n-VTT>2500)VT=0;VTT=n;VT++;var h=document.
  else if(VT>=10){DEV=true;try{localStorage.setItem('bb-dev','1')}catch(e){}VT=0;msg('Developer settings turned on.');render();return}
  else if(VT>=4){t=(10-VT)+' more tap'+(10-VT===1?'':'s')+' to turn on developer settings.'}
  if(t){msg(t);if(h)h.textContent=t}}
-var CHG=['The fermentation steps now separate each task from its rest. Mix levain, Mix, Folds, Coils, Pre-shape and Final shape are quick steps, and each Rest is its own step with its own timer.','The Log is rebuilt: tasks show a time stamp, Rests show how long they ran, and Bulk, Warm proof and Cold proof show start and end.','Sync fix: an old finished-bake marker on one device can no longer wipe a newer bake on another. Saves now check the cloud first, and a bake that was replaced can be restored from the Bakes page.'],CHGSHOWN=false;
+var CHG=['Fixed: swiping a recipe to start a bake sometimes showed the bake for a second and then removed it. An old finished-bake record in the cloud could cancel a new bake. A new bake now always wins over older records.','Earlier in build 68: the fermentation steps now separate each task from its rest. Mix levain, Mix, Folds, Coils, Pre-shape and Final shape are quick steps, and each Rest is its own step with its own timer.','The Log is rebuilt: tasks show a time stamp, Rests show how long they ran, and Bulk, Warm proof and Cold proof show start and end.','Sync fix: an old finished-bake marker on one device can no longer wipe a newer bake on another. Saves now check the cloud first, and a bake that was replaced can be restored from the Bakes page.'],CHGSHOWN=false;
 function chgSeen(v){try{if(v){localStorage.setItem('sd_chg_seen',v);return v}return localStorage.getItem('sd_chg_seen')}catch(e){return v?v:CHGSHOWN?VER:null}}
 function showChg(){if(CHGSHOWN||chgSeen()===VER||document.getElementById('chgo'))return;var host=document.querySelector('.pg');if(!host)return;CHGSHOWN=true;
  var o=document.createElement('div');o.id='chgo';o.className='chgb';o.innerHTML='<div class="lvk">What\u2019s new</div><h2 style="margin:2px 0 4px">Version '+esc(VER)+'</h2><ul>'+CHG.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul><button class="pill" id="chgx" style="width:100%;margin:14px 0 0">Got it</button>';
@@ -736,6 +738,7 @@ window.onRemoteSet=function(set,sts,cached){
   if(t==='r'){if(lr&&lr.rcp&&(!rr||!rr.rcp||runSig(lr)!==runSig(rr))){var odd=rr&&rr.rcp?(rr.rid!==lr.rid):!!(rr&&rr.erid&&lr.rid&&rr.erid!==lr.rid);try{localStorage.setItem('bb-run-prev',JSON.stringify({t:Date.now(),run:lr,d:odd?1:0}))}catch(e){}}
    S.run=JSON.parse(JSON.stringify(rr||{mt:Date.now()}));S.bn=Math.max(+S.bn||0,+(S.run&&S.run.bn)||0);did=true}
   else if(lr&&lr.rcp)S.bn=Math.max(+S.bn||0,+lr.bn||0);
+  if(rr&&(+rr.bn||+rr.ebn)){var nb=Math.max(+S.bn||0,+rr.bn||0,+rr.ebn||0);if(nb!==(+S.bn||0)){S.bn=nb;did=true}}
   if(did)persist();
   if(t==='l'&&!cached&&lr&&(lr.rcp?(!rr||!rr.rcp||(+rr.v||0)<(+lr.v||0)||(+rr.bn||0)!==(+lr.bn||0)||rr.rid!==lr.rid):(rr&&rr.rcp))){STS=Math.max(STS,(sts||0)+1,Date.now());persist();sched()}}
  if(did&&!busy())render();
