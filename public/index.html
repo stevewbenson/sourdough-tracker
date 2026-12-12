@@ -315,10 +315,20 @@ input[type=range]{border:0;box-shadow:none;border-radius:0}
 .rl{border:0;background:none;width:48px;height:48px}.rl .ic{width:40px;height:40px}
 .pot .ic,.trt .ic{width:30px;height:30px}
 /* state layer ripple */
-.btn,.pill,.ib,.ni,.chip,.sb,.subb,.tab,.rmain,.lrow,.rrow,.phb,.cbk,.pb,.hb,.rl{position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.btn,.pill,.ib,.ni,.chip,.sb,.subb,.tab,.rmain,.lrow,.rrow,.phb,.cbk,.pb,.hb,.rl,.fab{position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent}
 .slc .cpill{position:sticky}
 .rpl{position:absolute;border-radius:50%;background:currentColor;opacity:.18;transform:scale(0);animation:rpl .6s ease-out forwards;pointer-events:none}
 @keyframes rpl{to{transform:scale(1);opacity:0}}
+/* floating action button (Recipes) */
+#fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20}
+.fab{width:64px;height:64px;border:0;border-radius:50%;background:var(--acc);color:var(--btnink,#fff);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:var(--e3);animation:fabin .55s cubic-bezier(.2,.9,.3,1.25) backwards;transition:transform .28s cubic-bezier(.4,0,.2,1),box-shadow .2s}
+.fab svg{width:30px;height:30px;transition:transform .3s cubic-bezier(.4,0,.2,1)}
+.fab:hover{box-shadow:var(--e3),0 8px 20px rgba(0,0,0,.2)}
+.fab:active{transform:scale(.9)}.fab:active svg{transform:rotate(90deg)}
+.fab.hide{transform:translateY(calc(100% + 32px))}
+.fab.out{animation:fabout .22s ease-in forwards}
+@keyframes fabin{from{transform:scale(0) rotate(-120deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+@keyframes fabout{to{transform:scale(0) rotate(90deg);opacity:0}}
 </style>
 </head>
 <body>
@@ -326,6 +336,7 @@ input[type=range]{border:0;box-shadow:none;border-radius:0}
 <div id="scrim" data-menu="0"></div>
 <nav id="nav" aria-label="Main menu"></nav>
 <main><div class="pg"><div class="note" id="sync"></div><div id="app"></div></div></main>
+<div id="fab"></div>
 
 <script>
 var S={pre:500,cov:450,unc:450,cm:20,um:15,hyd:75,batch:2,auto:60,fridge:16,fpl:475,ww:10,lev:20,salt:2,lb:0,tc:0,sn:'Yeasty Boys',run:{}};
@@ -362,7 +373,7 @@ function flush(){clearTimeout(stimer);doPush()}
 function newRid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
 function endRun(){var r0=S.run||{},b=Math.max(+r0.bn||0,+r0.ebn||0),has=!!r0.rcp;S.run={mt:Date.now(),ebn:b,erid:has?(r0.rid||''):(r0.erid||''),ers:has?(+r0.rs||0):(+r0.ers||0),ev:has?(+r0.v||0)+1:(+r0.ev||0)};setBV(false)}
 function $(id){return document.getElementById(id)}
-var OZ=28.3495,VER='2026-12-11 build 74';
+var OZ=28.3495,VER='2026-12-11 build 75';
 function reloadApp(){var p=[];if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(a){return Promise.all(a.map(function(x){return x.unregister()}))}));if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!=='bb-ph'}).map(function(n){return caches.delete(n)}))}));Promise.all(p).catch(function(){}).then(function(){try{sessionStorage.setItem('bb-ref','1')}catch(e){}location.replace(location.href.split('#')[0].split('?')[0]+'?r='+Date.now())})}
 var ICP={flour:'M9 3h6l-1 3c2.5 1.5 4 4 4 7 0 4-2.5 8-6 8s-6-4-6-8c0-3 1.5-5.5 4-7zM9.5 6h5M10 13h4',
 wheat:'M12 22V8M12 8C10.5 6.8 10.5 4.8 12 3c1.5 1.8 1.5 3.8 0 5zM12 12c-2.5 0-4-1.5-4-4 2.5 0 4 1.5 4 4zM12 12c2.5 0 4-1.5 4-4-2.5 0-4 1.5-4 4zM12 17c-2.5 0-4-1.5-4-4 2.5 0 4 1.5 4 4zM12 17c2.5 0 4-1.5 4-4-2.5 0-4 1.5-4 4z',
@@ -593,7 +604,7 @@ function verTap(){var n=Date.now();if(n-VTT>2500)VT=0;VTT=n;VT++;var h=document.
  else if(VT>=10){DEV=true;try{localStorage.setItem('bb-dev','1')}catch(e){}VT=0;msg('Developer settings turned on.');render();return}
  else if(VT>=4){t=(10-VT)+' more tap'+(10-VT===1?'':'s')+' to turn on developer settings.'}
  if(t){msg(t);if(h)h.textContent=t}}
-var CHG=['Material design overhaul: the whole app now follows Google Material 3. A light app bar, a rounded navigation drawer with a highlighted pill for the current page, pill-shaped buttons, outlined fields, tonal chips and tabs with a rounded indicator, softer cards, and ripple feedback when you tap. Dark theme uses the same Material colors.','Every icon is now round and in color: each one sits in a tinted circle, and colors follow Google blue, green, yellow, red and purple so menus, steps and settings are easy to tell apart.','Celebrations: a check pop on every finished step, confetti at milestones (bulk, proof, out of the oven, cooled) and a bigger burst plus a Bake saved card when you finish a bake. Recipes are now separate cards, and icons have color.','Build 72: design refresh following the mobile app UI skill: one type scale (12/16/20/32) and two weights, spacing on a 4-point grid, rounded cards with soft shadows, 44pt minimum tap targets, monospace timer digits, and a Continue button that stays in thumb reach while a step is current.','Build 71: fixed Discard this bake for real. The app was wiping the identity off the record that marks a bake as discarded every time the screen redrew, so the bake came straight back. Discarded bakes now stay discarded on every device.','Build 69: swiping a recipe to start a bake sometimes showed the bake for a second and then removed it. An old finished-bake record in the cloud could cancel a new bake. A new bake now always wins over older records.','Earlier in build 68: the fermentation steps now separate each task from its rest. Mix levain, Mix, Folds, Coils, Pre-shape and Final shape are quick steps, and each Rest is its own step with its own timer.','The Log is rebuilt: tasks show a time stamp, Rests show how long they ran, and Bulk, Warm proof and Cold proof show start and end.','Sync fix: an old finished-bake marker on one device can no longer wipe a newer bake on another. Saves now check the cloud first, and a bake that was replaced can be restored from the Bakes page.'],CHGSHOWN=false;
+var CHG=['New recipe is now a floating + button in the bottom right of Recipes. It pops in with a spin, hides while you scroll down, comes back when you scroll up, and the plus turns when pressed.','Material design overhaul: the whole app now follows Google Material 3. A light app bar, a rounded navigation drawer with a highlighted pill for the current page, pill-shaped buttons, outlined fields, tonal chips and tabs with a rounded indicator, softer cards, and ripple feedback when you tap. Dark theme uses the same Material colors.','Every icon is now round and in color: each one sits in a tinted circle, and colors follow Google blue, green, yellow, red and purple so menus, steps and settings are easy to tell apart.','Celebrations: a check pop on every finished step, confetti at milestones (bulk, proof, out of the oven, cooled) and a bigger burst plus a Bake saved card when you finish a bake. Recipes are now separate cards, and icons have color.','Build 72: design refresh following the mobile app UI skill: one type scale (12/16/20/32) and two weights, spacing on a 4-point grid, rounded cards with soft shadows, 44pt minimum tap targets, monospace timer digits, and a Continue button that stays in thumb reach while a step is current.','Build 71: fixed Discard this bake for real. The app was wiping the identity off the record that marks a bake as discarded every time the screen redrew, so the bake came straight back. Discarded bakes now stay discarded on every device.','Build 69: swiping a recipe to start a bake sometimes showed the bake for a second and then removed it. An old finished-bake record in the cloud could cancel a new bake. A new bake now always wins over older records.','Earlier in build 68: the fermentation steps now separate each task from its rest. Mix levain, Mix, Folds, Coils, Pre-shape and Final shape are quick steps, and each Rest is its own step with its own timer.','The Log is rebuilt: tasks show a time stamp, Rests show how long they ran, and Bulk, Warm proof and Cold proof show start and end.','Sync fix: an old finished-bake marker on one device can no longer wipe a newer bake on another. Saves now check the cloud first, and a bake that was replaced can be restored from the Bakes page.'],CHGSHOWN=false;
 function chgSeen(v){try{if(v){localStorage.setItem('sd_chg_seen',v);return v}return localStorage.getItem('sd_chg_seen')}catch(e){return v?v:CHGSHOWN?VER:null}}
 function showChg(){if(CHGSHOWN||chgSeen()===VER||document.getElementById('chgo'))return;var host=document.querySelector('.pg');if(!host)return;CHGSHOWN=true;
  var o=document.createElement('div');o.id='chgo';o.className='chgb';o.innerHTML='<div class="lvk">What\u2019s new</div><h2 style="margin:4px 0 4px">Version '+esc(VER)+'</h2><ul>'+CHG.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul><button class="pill" id="chgx" style="width:100%;margin:16px 0 0">Got it</button>';
@@ -895,7 +906,7 @@ function planHtml(r,R){var orig=R.id&&RCP.filter(function(x){return String(x.id)
 function closeNav(){document.body.classList.remove('dr')}
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeNav()});
 var P=null,syncing=false,again=false,stimer=null;
-(function(){var SEL='.btn,.pill,.ib,.ni,.chip,.sb,.subb,.tab,.rmain,.lrow,.rrow,.phb,.cbk,.pb,.hb,.rl';document.addEventListener('pointerdown',function(e){try{var t=e.target.closest&&e.target.closest(SEL);if(!t||t.disabled)return;var r=t.getBoundingClientRect(),d=Math.max(r.width,r.height)*2,x=document.createElement('span');x.className='rpl';x.style.cssText='width:'+d+'px;height:'+d+'px;left:'+(e.clientX-r.left-d/2)+'px;top:'+(e.clientY-r.top-d/2)+'px';t.appendChild(x);setTimeout(function(){x.remove()},650)}catch(_){}},{passive:true})})();
+(function(){var SEL='.btn,.pill,.ib,.ni,.chip,.sb,.subb,.tab,.rmain,.lrow,.rrow,.phb,.cbk,.pb,.hb,.rl,.fab';document.addEventListener('pointerdown',function(e){try{var t=e.target.closest&&e.target.closest(SEL);if(!t||t.disabled)return;var r=t.getBoundingClientRect(),d=Math.max(r.width,r.height)*2,x=document.createElement('span');x.className='rpl';x.style.cssText='width:'+d+'px;height:'+d+'px;left:'+(e.clientX-r.left-d/2)+'px;top:'+(e.clientY-r.top-d/2)+'px';t.appendChild(x);setTimeout(function(){x.remove()},650)}catch(_){}},{passive:true})})();
 function p2(n){return (n<10?'0':'')+n}
 function t12(x){var a=String(x).split(':'),h=+a[0],ap=h>=12?'PM':'AM';return (h%12||12)+':'+a[1]+' '+ap}
 function stars(n){n=Math.max(0,Math.min(5,+n||0));return '<span class="stars">'+'★'.repeat(n)+'<span style="opacity:.3">'+'★'.repeat(5-n)+'</span></span>'}
@@ -1104,13 +1115,18 @@ function body(id,r,R,c,am){var f=r.f||{},fi=function(k,lb){return '<div class="l
  default:return '<p>Slice, taste, and save this bake.</p>'+capNote(r,R)+'<div class="lbl">'+ic('star')+'Rating</div><div class="row">'+[1,2,3,4,5].map(function(n){return '<button class="chip'+((r.rating||3)===n?' on':'')+'" data-rt="'+n+'">'+n+'★</button>'}).join('')+'</div>'
   +(USER?'<div class="lbl">'+ic('camera')+'Crumb photo</div><input type="file" accept="image/*" id="photo">'+(r.ph?'<img data-ph="'+esc(r.ph)+'" alt="" style="width:100%;border-radius:10px;margin-top:8px">':'')+'<div class="note" id="pst"></div>':'<div class="note">Connect sync below to add a photo.</div>')
   +'<div class="lbl">'+ic('pencil')+'Notes (crumb, ear, crust, taste)</div><textarea id="notes" rows="3">'+esc(r.notes||'')+'</textarea>'}}
+function fabSync(){var h=$('fab'),on=!!USER&&PAGE==='recipes',b=h.firstChild;
+ if(on&&!b)h.innerHTML='<button class="fab" data-new="1" aria-label="New recipe" title="New recipe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>';
+ else if(on&&b)b.classList.remove('out');
+ else if(!on&&b&&!b.classList.contains('out')){b.classList.add('out');setTimeout(function(){if(h.firstChild===b&&!(USER&&PAGE==='recipes'))h.innerHTML=''},220)}}
+(function(){var ly=0;window.addEventListener('scroll',function(){var y=window.scrollY,b=document.querySelector('.fab');if(b){if(y>ly+4&&y>80)b.classList.add('hide');else if(y<ly-4||y<=80)b.classList.remove('hide')}ly=y},{passive:true})})();
 function render(){document.body.classList.toggle('out',!USER);
- if(!USER){closeNav();$('ptitle').textContent='Sign in';$('ha').innerHTML='';$('nav').innerHTML='';$('app').innerHTML=READY?authHtml():'<div class="note">Loading…</div>';return}
+ if(!USER){closeNav();$('ptitle').textContent='Sign in';$('ha').innerHTML='';$('nav').innerHTML='';fabSync();$('app').innerHTML=READY?authHtml():'<div class="note">Loading…</div>';return}
  fixRun();checkDone();if(PG.indexOf(PAGE)<0||(PAGE==='editor'&&!ED))PAGE='recipes';
  $('app').innerHTML=PAGE==='recipes'?recipesHtml():PAGE==='editor'?editorHtml():PAGE==='bakes'?bakesHtml():PAGE==='settings'?setHtml():PAGE==='tools'?toolsHtml():profHtml();
  $('ptitle').textContent=PAGE==='editor'?(ED.id?'Edit recipe':'New recipe'):inBake()?bakeName(run()):TT[PAGE];$('ptitle').className=inBake()?'long':'';
- $('ha').innerHTML=PAGE==='recipes'?'<button class="hb addc" data-new="1" aria-label="New recipe" title="New recipe">'+ic('addc')+'</button>':PAGE==='editor'?'<button class="hb fill" data-start="1">'+ic('play')+'Start bake</button>':inBake()?'<button class="hb addc" data-bclose="1" aria-label="Close bake" title="Close bake">'+ic('cancel')+'</button>':'';
- $('nav').innerHTML=navHtml();loadPh();barFill();
+ $('ha').innerHTML=PAGE==='editor'?'<button class="hb fill" data-start="1">'+ic('play')+'Start bake</button>':inBake()?'<button class="hb addc" data-bclose="1" aria-label="Close bake" title="Close bake">'+ic('cancel')+'</button>':'';
+ $('nav').innerHTML=navHtml();fabSync();loadPh();barFill();
  var hz=document.querySelector('.hs.cur'),bx=document.querySelector('.hz');if(hz&&bx){var ra=hz.getBoundingClientRect(),rb=bx.getBoundingClientRect();bx.scrollLeft=bx.scrollLeft+(ra.left-rb.left)-(bx.clientWidth-ra.width)/2}}
 function store(t){if(t.dataset.auth||t.dataset.tool)return false;var d=t.dataset,r=run();if(t.id==='sname'){S.sn=t.value;save();return true}if(t.id==='nbake'){var nb=parseInt(t.value,10);if(nb>=1){S.bn=nb-1;save()}return true}if(t.id==='notes')r.notes=t.value;else if(d.a){r.act=r.act||{};if(t.value==='')delete r.act[d.a];else r.act[d.a]=(S.lb&&!isNaN(parseFloat(t.value))?String(wg(parseFloat(t.value))):t.value)}else if(d.f){r.f=r.f||{};r.f[d.f]=(S.tc&&['mt','rt','it'].indexOf(d.f)>=0&&!isNaN(parseFloat(t.value))?String(tf(parseFloat(t.value))):t.value)}else if(d.s){var v=parseFloat(t.value);if(!isNaN(v)&&v>=0)S[d.s]=v}else return false;save();return true}
 document.addEventListener('click',function(e){
